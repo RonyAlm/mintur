@@ -73,6 +73,13 @@ const currentMember = {
   user: { id: "member-1", username: "existing-member", email: "existing@example.com" },
 }
 
+const addedMember = {
+  organizationId: "org-1",
+  userId: "regular-1",
+  role: "OPERATOR" as const,
+  user: { id: "regular-1", username: "regular-user", email: "regular@example.com" },
+}
+
 const userOptions = [
   { id: "regular-1", username: "regular-user", firstName: "Regular", lastName: "User", email: "regular@example.com", roleId: "role-user", isActive: true, mustChangePassword: false },
   { id: "system-1", username: "system-user", firstName: "System", lastName: "User", email: "system@example.com", roleId: "role-system", isActive: true, mustChangePassword: false },
@@ -129,8 +136,11 @@ describe("AccommodationDetailPage member controls", () => {
     vi.mocked(usersApi.list).mockResolvedValue(userOptions)
     vi.mocked(organizationsApi.listMembers).mockResolvedValue([currentMember])
     vi.mocked(organizationsApi.addMember).mockResolvedValue({
-      organizationId: "org-1", userId: "regular-1", role: "OPERATOR",
-      user: { id: "regular-1", username: "regular-user", email: "regular@example.com" },
+      organizationId: "org-1",
+      userId: "regular-1",
+      role: "OPERATOR",
+      createdAt: "2026-01-02",
+      updatedAt: "2026-01-02",
     })
     vi.mocked(organizationsApi.removeMember).mockResolvedValue(undefined)
     vi.mocked(accommodationStatisticsApi.listByAccommodation).mockResolvedValue([])
@@ -140,6 +150,9 @@ describe("AccommodationDetailPage member controls", () => {
 
   it("adds a non-system user selected in the dialog and shows a success toast", async () => {
     const user = userEvent.setup()
+    vi.mocked(organizationsApi.listMembers)
+      .mockResolvedValueOnce([currentMember])
+      .mockResolvedValue([currentMember, addedMember])
     renderPage()
 
     expect(await screen.findByText("existing-member")).toBeInTheDocument()
@@ -159,6 +172,7 @@ describe("AccommodationDetailPage member controls", () => {
     }))
     expect(toast.success).toHaveBeenCalledWith("El miembro se agregó correctamente.")
     expect(await screen.findByText("regular-user")).toBeInTheDocument()
+    expect(organizationsApi.listMembers).toHaveBeenCalledTimes(2)
   })
 
   it("requires confirmation before removing a member and shows a success toast", async () => {

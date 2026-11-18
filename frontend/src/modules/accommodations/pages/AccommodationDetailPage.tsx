@@ -155,14 +155,13 @@ export default function AccommodationDetailPage() {
     setMemberError(null)
     setSavingMember(true)
     try {
-      const createdMember = await organizationsApi.addMember(
+      await organizationsApi.addMember(
         accommodation.organizationId,
         { userId: selectedUserId, role: memberRole },
       )
-      queryClient.setQueryData<OrganizationMember[]>(
-        ["organization-members", accommodation.organizationId],
-        (current) => current ? [...current, createdMember] : [createdMember],
-      )
+      // The create response only carries the membership row (no joined user),
+      // so the member list is refreshed from the endpoint that includes it.
+      await queryClient.invalidateQueries({ queryKey: membersQueryKey })
       toast.success("El miembro se agregó correctamente.")
       setSelectedUserId("")
       setAddMemberDialogOpen(false)
