@@ -28,6 +28,19 @@ export interface OrganizationMember {
   }
 }
 
+/**
+ * Shape returned by POST /organizations/:organizationId/members.
+ * The endpoint persists the membership row only, so it does NOT include the joined `user`.
+ * Use the organization members list to read member identity.
+ */
+export interface OrganizationMemberRecord {
+  organizationId: string
+  userId: string
+  role: OrganizationMemberRole
+  createdAt: string
+  updatedAt: string
+}
+
 export const organizationsApi = {
   async listMine(): Promise<OrganizationMembership[]> {
     const { data } = await api.get<OrganizationMembership[]>("/organizations/me")
@@ -44,8 +57,8 @@ export const organizationsApi = {
   async addMember(
     organizationId: string,
     input: { userId: string; role: OrganizationMemberRole },
-  ): Promise<OrganizationMember> {
-    const { data } = await api.post<OrganizationMember>(
+  ): Promise<OrganizationMemberRecord> {
+    const { data } = await api.post<OrganizationMemberRecord>(
       `/organizations/${organizationId}/members`,
       input,
     )
