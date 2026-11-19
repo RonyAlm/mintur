@@ -1,11 +1,22 @@
 import { cleanup, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { AccommodationsTable } from "./AccommodationsTable"
 import type { Accommodation } from "../types/accommodation.types"
 
-afterEach(cleanup)
+const { exportMock } = vi.hoisted(() => ({ exportMock: vi.fn() }))
+
+vi.mock("../utils/exportAccommodationsPdf", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("../utils/exportAccommodationsPdf")>()
+  return { ...actual, exportAccommodationsToPdf: exportMock }
+})
+
+afterEach(() => {
+  cleanup()
+  exportMock.mockClear()
+})
 
 const accommodation: Accommodation = {
   id: "accommodation-1",
@@ -46,6 +57,46 @@ describe("AccommodationsTable column menu", () => {
     expect(screen.getByText("Hotel Central")).toBeInTheDocument()
   })
 
+})
+
+describe("AccommodationsTable row details navigation", () => {
+  it("opens the accommodation details when its row is clicked", async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    render(
+      <AccommodationsTable
+        accommodations={[accommodation]}
+        loading={false}
+        onSelect={onSelect}
+      />,
+    )
+
+    await user.click(screen.getByText("Hotel Central"))
+
+    expect(onSelect).toHaveBeenCalledOnce()
+    expect(onSelect).toHaveBeenCalledWith(accommodation)
+  })
+
+  it("does not navigate when using the row action menu", async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    const onEdit = vi.fn()
+    render(
+      <AccommodationsTable
+        accommodations={[accommodation]}
+        loading={false}
+        onSelect={onSelect}
+        onEdit={onEdit}
+      />,
+    )
+
+    await user.click(screen.getByRole("button", { name: "Acciones para Hotel Central" }))
+    await user.click(await screen.findByRole("menuitem", { name: "Editar" }))
+
+    expect(onEdit).toHaveBeenCalledOnce()
+    expect(onEdit).toHaveBeenCalledWith(accommodation)
+    expect(onSelect).not.toHaveBeenCalled()
+  })
 })
 
 describe("AccommodationsTable search", () => {
@@ -152,5 +203,137 @@ describe("AccommodationsTable sorting", () => {
       "Activo",
       "Inactivo",
     ])
+  })
+})
+
+describe("AccommodationsTable PDF export", () => {
+  const secondAccommodation: Accommodation = {
+    ...accommodation,
+    id: "accommodation-2",
+    organizationId: "organization-2",
+    locality: "Clorinda",
+    organization: { id: "organization-2", name: "Hostel Norte", description: null },
+  }
+
+  it("exports the filtered rows with the current column visibility", async () => {
+    const user = userEvent.setup()
+    render(
+      <AccommodationsTable
+        accommodations={[accommodation, secondAccommodation]}
+        loading={false}
+      />,
+    )
+
+    await user.type(screen.getByRole("textbox", { name: "Buscar alojamientos" }), "clorinda")
+    await user.click(screen.getByRole("button", { name: "Exportar PDF" }))
+
+    expect(exportMock).toHaveBeenCalledTimes(1)
+    const [rows, options] = exportMock.mock.calls[0]
+    expect(rows.map((row: Accommodation) => row.organization.name)).toEqual(["Hostel Norte"])
+    expect(options.visibleColumns.totalRooms).toBe(false)
+  })
+
+  it("exports every row when no search is applied", async () => {
+    const user = userEvent.setup()
+    render(
+      <AccommodationsTable
+        accommodations={[accommodation, secondAccommodation]}
+        loading={false}
+      />,
+    )
+
+    await user.click(screen.getByRole("button", { name: "Exportar PDF" }))
+
+    const [rows] = exportMock.mock.calls[0]
+    expect(rows).toHaveLength(2)
+  })
+
+  it("disables the export button when there are no accommodations", () => {
+    render(<AccommodationsTable accommodations={[]} loading={false} />)
+
+    expect(screen.getByRole("button", { name: "Exportar PDF" })).toBeDisabled()
+  })
+})
+
+describe("AccommodationsTable faceted filters", () => {
+  const filterAccommodations: Accommodation[] = [
+    accommodation,
+    {
+      ...accommodation,
+      id: "accommodation-2",
+      organizationId: "organization-2",
+      locality: "Clorinda",
+      type: "HOSTEL",
+      organization: { id: "organization-2", name: "Hostel Norte", description: null },
+    },
+    {
+      ...accommodation,
+      id: "accommodation-3",
+      organizationId: "organization-3",
+      locality: "Clorinda",
+      type: "APART_HOTEL",
+      isActive: false,
+      organization: { id: "organization-3", name: "Apart Hotel Sur", description: null },
+    },
+  ]
+
+  it("supports multiple accommodation types as an OR filter", async () => {
+    const user = userEvent.setup()
+    render(<AccommodationsTable accommodations={filterAccommodations} loading={false} />)
+
+    await user.click(screen.getByRole("button", { name: "Filtrar por tipo" }))
+    await user.click(await screen.findByRole("checkbox", { name: /^Hotel/ }))
+    await user.click(screen.getByRole("checkbox", { name: /^Hostel/ }))
+
+    expect(screen.getByText("Hotel Central")).toBeInTheDocument()
+    expect(screen.getByText("Hostel Norte")).toBeInTheDocument()
+    expect(screen.queryByText("Apart Hotel Sur")).not.toBeInTheDocument()
+  })
+
+  it("supports multiple localities and active statuses as OR filters", async () => {
+    const user = userEvent.setup()
+    render(<AccommodationsTable accommodations={filterAccommodations} loading={false} />)
+
+    await user.click(screen.getByRole("button", { name: "Filtrar por localidad" }))
+    await user.click(await screen.findByRole("checkbox", { name: /^Clorinda/ }))
+    await user.click(screen.getByRole("checkbox", { name: /^Formosa/ }))
+    await user.click(screen.getByRole("button", { name: "Filtrar por estado" }))
+    await user.click(await screen.findByRole("checkbox", { name: /^Activo/ }))
+    await user.click(screen.getByRole("checkbox", { name: /^Inactivo/ }))
+
+    expect(screen.getByText("Hotel Central")).toBeInTheDocument()
+    expect(screen.getByText("Hostel Norte")).toBeInTheDocument()
+    expect(screen.getByText("Apart Hotel Sur")).toBeInTheDocument()
+  })
+
+  it("combines locality and status filters with AND semantics", async () => {
+    const user = userEvent.setup()
+    render(<AccommodationsTable accommodations={filterAccommodations} loading={false} />)
+
+    await user.click(screen.getByRole("button", { name: "Filtrar por localidad" }))
+    await user.click(await screen.findByRole("checkbox", { name: /^Clorinda/ }))
+    await user.click(screen.getByRole("button", { name: "Filtrar por estado" }))
+    await user.click(await screen.findByRole("checkbox", { name: /^Inactivo/ }))
+
+    expect(screen.getByText("Apart Hotel Sur")).toBeInTheDocument()
+    expect(screen.queryByText("Hotel Central")).not.toBeInTheDocument()
+    expect(screen.queryByText("Hostel Norte")).not.toBeInTheDocument()
+  })
+
+  it("clears all selected facets and search from the toolbar", async () => {
+    const user = userEvent.setup()
+    render(<AccommodationsTable accommodations={filterAccommodations} loading={false} />)
+
+    await user.click(screen.getByRole("button", { name: "Filtrar por tipo" }))
+    await user.click(await screen.findByRole("checkbox", { name: /^Hotel/ }))
+    await user.type(screen.getByRole("textbox", { name: "Buscar alojamientos" }), "missing")
+    expect(screen.getByText(/No hay coincidencias/)).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Restablecer filtros" }))
+
+    expect(screen.getByText("Hotel Central")).toBeInTheDocument()
+    expect(screen.getByText("Hostel Norte")).toBeInTheDocument()
+    expect(screen.getByText("Apart Hotel Sur")).toBeInTheDocument()
+    expect(screen.getByRole("textbox", { name: "Buscar alojamientos" })).toHaveValue("")
   })
 })

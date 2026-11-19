@@ -5,9 +5,13 @@ import {
   ArrowUpIcon,
   ChevronsUpDownIcon,
   CheckIcon,
+  FileDownIcon,
   HotelIcon,
   SearchIcon,
   SlidersHorizontalIcon,
+  XIcon,
+  CheckCircle2Icon,
+  XCircleIcon,
 } from "lucide-react"
 import { createColumnHelper, useTable } from "@tanstack/react-table"
 
@@ -32,25 +36,31 @@ import {
   TableRow,
 } from "@/components/ui/table"
 
-import { AccommodationType } from "../types/accommodation.types"
 import type { Accommodation } from "../types/accommodation.types"
+import {
+  accommodationColumnLabels,
+  accommodationTypeLabels,
+  exportAccommodationsToPdf,
+} from "../utils/exportAccommodationsPdf"
 
 
 import { accommodationsTableFeatures } from "./accommodations-table-features"
 import { AccommodationActionsMenu } from "./AccommodationActionsMenu"
+import {
+  AccommodationsFacetedFilter,
+  type FacetedFilterOption,
+} from "./AccommodationsFacetedFilter"
 
+const EMPTY_LOCALITY_FILTER = "__empty_locality__"
+const STATUS_FILTER_OPTIONS = [
+  { value: "active", label: "Activo" },
+  { value: "inactive", label: "Inactivo" },
+]
 
 const columnHelper = createColumnHelper<
   typeof accommodationsTableFeatures,
   Accommodation
 >()
-
-const accommodationTypeLabels: Record<AccommodationType, string> = {
-  [AccommodationType.HOTEL]: "Hotel",
-  [AccommodationType.APART_HOTEL]: "Apart hotel",
-  [AccommodationType.HOSTEL]: "Hostel",
-  [AccommodationType.OTHER]: "Otro",
-}
 
 type AccommodationsTableProps = {
   accommodations: Accommodation[]
@@ -68,10 +78,57 @@ export function AccommodationsTable({
   onToggleStatus,
 }: AccommodationsTableProps) {
   const [search, setSearch] = useState("")
+  const [selectedTypes, setSelectedTypes] = useState<string[]>([])
+  const [selectedLocalities, setSelectedLocalities] = useState<string[]>([])
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([])
   const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>({
     totalRooms: false, totalBeds: false, email: false, website: false,
     phoneTwo: false, addressMap: false, instagram: false, facebook: false,
   })
+
+  const typeOptions = useMemo<FacetedFilterOption[]>(
+    () => Object.entries(accommodationTypeLabels).map(([value, label]) => ({
+      value,
+      label,
+      count: accommodations.filter((item) => item.type === value).length,
+    })),
+    [accommodations],
+  )
+
+  const localityOptions = useMemo<FacetedFilterOption[]>(() => {
+    const counts = new Map<string, number>()
+    accommodations.forEach((item) => {
+      const value = item.locality?.trim() ? item.locality : EMPTY_LOCALITY_FILTER
+      counts.set(value, (counts.get(value) ?? 0) + 1)
+    })
+    return Array.from(counts, ([value, count]) => ({
+      value,
+      label: value === EMPTY_LOCALITY_FILTER ? "Sin localidad" : value,
+      count,
+    })).sort((left, right) => left.label.localeCompare(right.label, "es"))
+  }, [accommodations])
+
+  const statusOptions = useMemo<FacetedFilterOption[]>(
+    () => STATUS_FILTER_OPTIONS.map((option) => ({
+      ...option,
+      count: accommodations.filter((item) =>
+        option.value === "active" ? item.isActive : !item.isActive,
+      ).length,
+    })),
+    [accommodations],
+  )
+
+  const facetFilteredAccommodations = useMemo(
+    () => accommodations.filter((item) => {
+      const matchesType = selectedTypes.length === 0 || selectedTypes.includes(item.type)
+      const locality = item.locality?.trim() ? item.locality : EMPTY_LOCALITY_FILTER
+      const matchesLocality = selectedLocalities.length === 0 || selectedLocalities.includes(locality)
+      const status = item.isActive ? "active" : "inactive"
+      const matchesStatus = selectedStatuses.length === 0 || selectedStatuses.includes(status)
+      return matchesType && matchesLocality && matchesStatus
+    }),
+    [accommodations, selectedTypes, selectedLocalities, selectedStatuses],
+  )
 
   const columns = useMemo(
     () =>
@@ -197,11 +254,25 @@ export function AccommodationsTable({
                 variant={active ? "secondary" : "outline"}
                 className={
                   active
-                    ? "text-secondary-foreground"
-                    : "text-muted-foreground"
+                    ? "px-2 text-emerald-950 bg-emerald-300/40 dark:bg-emerald-900/40 dark:text-emerald-200"
+                    : "px-2 text-amber-900 bg-amber-400/40 dark:bg-amber-900/40 dark:text-amber-200"
                 }
               >
-                {active ? "Activo" : "Inactivo"}
+                 {active 
+                 ? (
+                   <div className="flex items-center gap-1">
+                     <CheckCircle2Icon className="size-3" aria-hidden="true" />
+                     Activo
+                   </div>
+                 ) 
+                   : (
+                     <div className="flex items-center gap-1">
+                       <XCircleIcon className="size-3" aria-hidden="true" />
+                       Inactivo
+                     </div>
+                   )
+                }
+                
               </Badge>
             )
           },
@@ -212,7 +283,7 @@ export function AccommodationsTable({
 
   const table = useTable({
     features: accommodationsTableFeatures,
-    data: accommodations,
+    data: facetFilteredAccommodations,
     columns,
     initialState: {
       pagination: { pageIndex: 0, pageSize: 10 },
@@ -240,18 +311,30 @@ export function AccommodationsTable({
     (pagination.pageIndex + 1) * pagination.pageSize,
     filteredCount
   )
+  const hasSelectedFacets =
+    selectedTypes.length > 0 || selectedLocalities.length > 0 || selectedStatuses.length > 0
+  const hasActiveFilters = Boolean(search.trim()) || hasSelectedFacets
+
+  function resetFilters() {
+    setSearch("")
+    setSelectedTypes([])
+    setSelectedLocalities([])
+    setSelectedStatuses([])
+    table.setGlobalFilter("")
+    table.setPageIndex(0)
+  }
 
   return (
     <>
       <div className="flex flex-col gap-3 p-4 pt-0 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
+        <div className="relative flex-1 w-full sm:max-w-md">
           <SearchIcon
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden
           />
           <Input
             aria-label="Buscar alojamientos"
-            placeholder="Buscar por localidad, dirección o tipo…"
+            placeholder="Buscar por nombre, tipo, localidad..."
             value={search}
             onChange={(event) => {
               setSearch(event.target.value)
@@ -261,32 +344,90 @@ export function AccommodationsTable({
             className="pl-9"
           />
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<Button type="button" variant="outline" className="shrink-0" />}>
-            <SlidersHorizontalIcon className="mr-2 size-4" />
-            Columnas
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="px-4 w-full max-h-80 overflow-y-auto">
-            <DropdownMenuGroup>
-              <DropdownMenuLabel className="py-4">Mostrar columnas</DropdownMenuLabel>
-              {table.getAllLeafColumns().map((column) => (
-                <DropdownMenuItem
-                  key={column.id}
-                  closeOnClick={false}
-                  onClick={() => setVisibleColumns((current) => ({
-                    ...current,
-                    [column.id]: !(current[column.id] ?? true),
-                  }))}
-                >
-                  <span className="flex w-full items-center gap-2">
-                    <CheckIcon className={`size-4 ${visibleColumns[column.id] ?? true ? "opacity-100" : "opacity-0"}`} aria-hidden="true" />
-                    {{name: "Nombre", locality: "Localidad", address: "Dirección", type: "Tipo", capacity: "Plazas", phoneOne: "Teléfono principal", totalRooms: "Habitaciones", totalBeds: "Camas", isActive: "Estado", phoneTwo: "Teléfono secundario", email: "Correo electrónico", website: "Sitio web", addressMap: "Ubicación en mapa", instagram: "Instagram", facebook: "Facebook"}[column.id] ?? column.id}
-                  </span>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="flex flex-wrap items-center gap-2">
+          <AccommodationsFacetedFilter
+            title="Tipo"
+            options={typeOptions}
+            selectedValues={selectedTypes}
+            onSelectionChange={(values) => {
+              setSelectedTypes(values)
+              table.setPageIndex(0)
+            }}
+          />
+          <AccommodationsFacetedFilter
+            title="Localidad"
+            options={localityOptions}
+            selectedValues={selectedLocalities}
+            onSelectionChange={(values) => {
+              setSelectedLocalities(values)
+              table.setPageIndex(0)
+            }}
+          />
+          <AccommodationsFacetedFilter
+            title="Estado"
+            options={statusOptions}
+            selectedValues={selectedStatuses}
+            onSelectionChange={(values) => {
+              setSelectedStatuses(values)
+              table.setPageIndex(0)
+            }}
+          />
+          {hasActiveFilters && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-label="Restablecer filtros"
+              onClick={resetFilters}
+            >
+              Restablecer
+              <XIcon className="ml-1 size-4" aria-hidden="true" />
+            </Button>
+          )}
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button type="button" variant="outline" className="shrink-0" />}>
+              <SlidersHorizontalIcon className="mr-2 size-4" />
+              Columnas
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="px-4 w-full max-h-80 overflow-y-auto">
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="py-4">Mostrar columnas</DropdownMenuLabel>
+                {table.getAllLeafColumns().map((column) => (
+                  <DropdownMenuItem
+                    key={column.id}
+                    closeOnClick={false}
+                    onClick={() => setVisibleColumns((current) => ({
+                      ...current,
+                      [column.id]: !(current[column.id] ?? true),
+                    }))}
+                  >
+                    <span className="flex w-full items-center gap-2">
+                      <CheckIcon className={`size-4 ${visibleColumns[column.id] ?? true ? "opacity-100" : "opacity-0"}`} aria-hidden="true" />
+                      {accommodationColumnLabels[column.id] ?? column.id}
+                    </span>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button
+            type="button"
+            variant="default"
+            className="bg-green-600 text-green-50 dark:bg-green-500/70
+            cursor-pointer shrink-0 hover:bg-green-600/80 dark:hover:bg-green-500/80"
+            disabled={loading || filteredCount === 0}
+            onClick={() =>
+              exportAccommodationsToPdf(
+                table.getFilteredRowModel().rows.map((row) => row.original),
+                { visibleColumns },
+              )
+            }
+          >
+            <FileDownIcon className="mr-2 size-4" />
+            Exportar PDF
+          </Button>
+
+        </div>
       </div>
 
       {loading ? (
@@ -302,19 +443,21 @@ export function AccommodationsTable({
             aria-hidden
           />
           <p className="font-medium">
-            {search.trim()
+            {hasActiveFilters
               ? "No se encontraron alojamientos"
               : "No hay alojamientos disponibles"}
           </p>
           <p className="text-sm text-muted-foreground">
             {search.trim()
               ? `No hay coincidencias para “${search.trim()}”.`
-              : "Los alojamientos se mostrarán cuando estén disponibles para tu usuario."}
+              : hasSelectedFacets
+                ? "No hay alojamientos que coincidan con los filtros seleccionados."
+                : "Los alojamientos se mostrarán cuando estén disponibles para tu usuario."}
           </p>
         </div>
       ) : (
-        <Table className="w-full">
-          <TableHeader className="px-6 bg-green-200/40 dark:bg-green-200/10">
+        <Table className="w-full rounded-2xl">
+          <TableHeader className="px-6 rounded-2xl bg-green-200/40 dark:bg-green-200/10">
             {table.getHeaderGroups().map((group) => (
               <TableRow
                 key={group.id}
@@ -336,14 +479,27 @@ export function AccommodationsTable({
 
           <TableBody>
             {rows.map((row) => (
-              <TableRow key={row.id}>
+              <TableRow
+                key={row.id}
+                className={onSelect ? "cursor-pointer" : undefined}
+                tabIndex={onSelect ? 0 : undefined}
+                aria-label={onSelect ? `Ver detalles de ${row.original.organization.name}` : undefined}
+                onClick={onSelect ? () => onSelect(row.original) : undefined}
+                onKeyDown={onSelect ? (event) => {
+                  if (event.target !== event.currentTarget) return
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault()
+                    onSelect(row.original)
+                  }
+                } : undefined}
+              >
                 {row.getAllCells().filter((cell) => visibleColumns[cell.column.id] ?? true).map((cell) => (
                   <TableCell key={cell.id} className="py-3">
                     <table.FlexRender cell={cell} />
                   </TableCell>
                 ))}
                 {(onSelect || onEdit || onToggleStatus) && (
-                  <TableCell className="text-right">
+                  <TableCell className="text-right" onClick={(event) => event.stopPropagation()}>
                     <div className="flex justify-end">
                       <AccommodationActionsMenu
                         accommodation={row.original}

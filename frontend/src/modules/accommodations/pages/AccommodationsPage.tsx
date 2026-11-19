@@ -1,11 +1,11 @@
 
 import { useState } from "react"
 import { useNavigate } from "react-router"
-import { Building2Icon, ListIcon, RefreshCwIcon } from "lucide-react"
+import { Building2Icon, RefreshCwIcon } from "lucide-react"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { useAuth } from "@/modules/auth/hooks/useAuth"
 import { hasPermission } from "@/lib/modules"
 
@@ -84,7 +84,7 @@ export default function AccommodationsPage() {
     }
 
     return (
-        <div className="space-y-6 p-4 md:p-6">
+        <div className="space-y-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-1">
                     <div className="flex items-center gap-2">
@@ -111,7 +111,7 @@ export default function AccommodationsPage() {
                     {
                         canCreate &&
                         <Button
-                            className="bg-green-600 hover:bg-green-700 p-4 cursor-pointer"
+                            className="bg-green-600 hover:bg-green-700 text-green-50 p-4 cursor-pointer"
                             size="lg"
                             onClick={() => {
                                 setEditingAccommodation(null)
@@ -145,14 +145,14 @@ export default function AccommodationsPage() {
                 </Alert>
             )}
 
-            <Card>
+            <Card className="m-0 p-0">
                 <CardHeader className="flex flex-row gap-4 items-center">
                 
-                        <ListIcon className="size-6 text-green-600/60" />
+                        {/* <ListIcon className="size-6 text-green-600/60" />
                     
                     <CardTitle className="text-base">
                         Listado de alojamientos
-                    </CardTitle>
+                    </CardTitle> */}
                 </CardHeader>
                 <CardContent className="mt-0 p-0">
                     <AccommodationsTable
