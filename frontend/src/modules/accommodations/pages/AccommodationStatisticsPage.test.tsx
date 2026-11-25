@@ -6,7 +6,6 @@ import { QueryClientProvider } from "@tanstack/react-query"
 import { createTestQueryClient } from "@/test/query-client"
 import { AuthContext, type AuthContextType } from "@/modules/auth/context/authContext"
 import { organizationsApi } from "@/modules/organizations/api/organizations.api"
-import rolesApi from "@/modules/roles/api/roles.api"
 import { accommodationsApi } from "../api/accommodations.api"
 import { accommodationStatisticsApi } from "../api/accommodation-statistics.api"
 import type { AccommodationDailyStatistic, AccommodationStatisticsSummary } from "../types/accommodation-statistics.types"
@@ -36,10 +35,6 @@ vi.mock("../api/georef.api", () => ({
 
 vi.mock("@/modules/organizations/api/organizations.api", () => ({
   organizationsApi: { listMine: vi.fn() },
-}))
-
-vi.mock("@/modules/roles/api/roles.api", () => ({
-  default: { getById: vi.fn() },
 }))
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
@@ -93,9 +88,6 @@ function renderPage(
       ? [{ id: "m1", organizationId: "org-1", userId: "user-1", role: memberRole }] as never
       : ([] as never),
   )
-  vi.mocked(rolesApi.getById).mockResolvedValue({
-    id: "role-1", name: "User", description: null, isSystemRole,
-  } as never)
   const value = {
     user: {
       id: "user-1",
@@ -103,7 +95,7 @@ function renderPage(
       firstName: "Test",
       lastName: "User",
       email: "user@example.com",
-      role: { id: "role-1", name: "User", description: null },
+      role: { id: "role-1", name: "User", description: null, isSystemRole },
       permissions,
       mustChangePassword: false,
     },

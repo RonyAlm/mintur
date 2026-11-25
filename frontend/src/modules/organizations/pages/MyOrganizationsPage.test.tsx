@@ -36,7 +36,7 @@ const authUser = (permissions: string[]) => ({
   username: "person",
   firstName: "Test",
   lastName: "User",
-  role: { id: "role-1", name: "Member", description: null },
+  role: { id: "role-1", name: "Member", description: null, isSystemRole: false },
   permissions,
   mustChangePassword: false,
 })

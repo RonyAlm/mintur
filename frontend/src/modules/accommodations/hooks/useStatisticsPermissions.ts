@@ -1,8 +1,7 @@
-import { useContext, useEffect, useState } from "react"
+import { useContext } from "react"
 import { AuthContext } from "@/modules/auth/context/authContext"
 import { canManageStatistics, hasPermission } from "@/lib/modules"
 import { useMyOrganizationMemberships } from "@/modules/organizations/hooks/useMyOrganizationMemberships"
-import rolesApi from "@/modules/roles/api/roles.api"
 
 /**
  * Permisos efectivos de estadísticas para el usuario autenticado.
@@ -10,29 +9,17 @@ import rolesApi from "@/modules/roles/api/roles.api"
  * Regla de negocio: cualquier miembro de una organización (incluido OWNER) VE
  * las estadísticas; solo OPERATOR/ADMIN (o un system admin, que el backend
  * bypasea) pueden CREAR o EDITAR registros.
+ *
+ * `isSystemRole` se toma del perfil (`/auth/profile`), que ya incluye el rol
+ * con `isSystemRole`. No se consulta `GET /roles/:id` porque ese endpoint
+ * requiere el permiso `roles:read`, que los operadores no tienen.
  */
 export function useStatisticsPermissions() {
   const auth = useContext(AuthContext)
   const memberships = useMyOrganizationMemberships(auth?.user?.id)
-  const [systemRoleResult, setSystemRoleResult] = useState<{
-    roleId: string
-    isSystemRole: boolean
-  } | null>(null)
-  const roleId = auth?.user?.role?.id
 
-  useEffect(() => {
-    if (!roleId) {
-      return
-    }
-    let active = true
-    rolesApi.getById(roleId)
-      .then((role) => { if (active) setSystemRoleResult({ roleId, isSystemRole: role.isSystemRole }) })
-      .catch(() => { if (active) setSystemRoleResult({ roleId, isSystemRole: false }) })
-    return () => { active = false }
-  }, [roleId])
-
-  const isSystemRole = Boolean(roleId && systemRoleResult?.roleId === roleId && systemRoleResult.isSystemRole)
-  const isSystemRoleLoading = Boolean(roleId && systemRoleResult?.roleId !== roleId)
+  const isSystemRole = Boolean(auth?.user?.role?.isSystemRole)
+  const isSystemRoleLoading = auth?.loading ?? true
 
   const canManageRecords = isSystemRole || canManageStatistics(memberships)
 

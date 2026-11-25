@@ -11,7 +11,7 @@ const user = {
   username: "admin",
   firstName: "Admin",
   lastName: "User",
-  role: { id: "role-1", name: "Admin", description: null },
+  role: { id: "role-1", name: "Admin", description: null, isSystemRole: false },
   permissions: ["users:read"],
   mustChangePassword: false,
 };

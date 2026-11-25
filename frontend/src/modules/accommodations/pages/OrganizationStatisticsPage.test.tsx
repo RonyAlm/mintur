@@ -5,7 +5,6 @@ import { QueryClientProvider } from "@tanstack/react-query"
 import { createTestQueryClient } from "@/test/query-client"
 import { AuthContext, type AuthContextType } from "@/modules/auth/context/authContext"
 import { organizationsApi } from "@/modules/organizations/api/organizations.api"
-import rolesApi from "@/modules/roles/api/roles.api"
 import { accommodationStatisticsApi } from "../api/accommodation-statistics.api"
 import type { Accommodation } from "../types/accommodation.types"
 import OrganizationStatisticsPage, { type StatisticsView } from "./OrganizationStatisticsPage"
@@ -22,10 +21,6 @@ vi.mock("../api/accommodation-statistics.api", () => ({
 
 vi.mock("@/modules/organizations/api/organizations.api", () => ({
   organizationsApi: { listMine: vi.fn() },
-}))
-
-vi.mock("@/modules/roles/api/roles.api", () => ({
-  default: { getById: vi.fn() },
 }))
 
 const accommodation = {
@@ -48,13 +43,10 @@ function renderPage(
       ? [{ id: "m1", organizationId: "org-1", userId: "operator-1", role: memberRole }] as never
       : ([] as never),
   )
-  vi.mocked(rolesApi.getById).mockResolvedValue({
-    id: "role-1", name: "Operator", description: null, isSystemRole,
-  } as never)
   const auth = {
     user: {
       id: "operator-1", username: "operator", firstName: "Test", lastName: "Operator",
-      email: "operator@example.com", role: { id: "role-1", name: "Operator", description: null },
+      email: "operator@example.com", role: { id: "role-1", name: "Operator", description: null, isSystemRole },
       permissions, mustChangePassword: false,
     },
     login: async () => false, logout: async () => {}, loading: false, error: null, updateUser: () => {},

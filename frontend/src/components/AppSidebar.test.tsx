@@ -12,7 +12,7 @@ vi.mock("@/modules/auth/hooks/useAuth", () => ({
       firstName: "System",
       lastName: "User",
       email: "system@example.test",
-      role: { id: "system-role", name: "System", description: null },
+      role: { id: "system-role", name: "System", description: null, isSystemRole: true },
       permissions: ["accommodations:read", "accommodation-statistics:read"],
       mustChangePassword: false,
     },

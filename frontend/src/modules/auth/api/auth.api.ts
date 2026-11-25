@@ -40,6 +40,7 @@ export interface AuthUser {
     id: string;
     name: string;
     description: string;
+    isSystemRole: boolean;
   };
   permissions: string[];
 }

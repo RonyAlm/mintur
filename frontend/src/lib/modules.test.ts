@@ -8,7 +8,7 @@ const operatorUser = {
   username: "operator",
   firstName: "Operator",
   lastName: "User",
-  role: { id: "role-1", name: "Operator", description: null },
+  role: { id: "role-1", name: "Operator", description: null, isSystemRole: false },
   permissions: ["accommodation-statistics:read"],
   mustChangePassword: false,
 } satisfies User

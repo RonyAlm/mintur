@@ -49,7 +49,7 @@ function Detail({ label, value, icon, link }:
 
 export default function AccommodationDetailPage() {
   const { id = "" } = useParams()
-  const { user } = useAuth()
+  const { user, loading: isAuthLoading } = useAuth()
   const queryClient = useQueryClient()
 
   const [memberRole, setMemberRole] = useState<OrganizationMemberRole>("OPERATOR")
@@ -59,18 +59,10 @@ export default function AccommodationDetailPage() {
   const [savingMember, setSavingMember] = useState(false)
   const [memberToRemove, setMemberToRemove] = useState<OrganizationMember | null>(null)
 
-  const roleId = user?.role.id
-  const roleQuery = useQuery({
-    queryKey: ["role", roleId],
-    queryFn: () => {
-      if (!roleId) throw new Error("El usuario no tiene un rol asociado.")
-      return rolesApi.getById(roleId)
-    },
-    enabled: Boolean(roleId),
-    retry: false,
-  })
-  const isSystemUser = roleQuery.data?.isSystemRole ?? false
-  const isRoleLoading = Boolean(roleId) && roleQuery.isPending
+  // `isSystemRole` viene en el perfil (`/auth/profile`); no se consulta
+  // `GET /roles/:id`, que exige el permiso `roles:read`.
+  const isSystemUser = Boolean(user?.role?.isSystemRole)
+  const isRoleLoading = isAuthLoading
 
   const accommodationQuery = useQuery({
     queryKey: ["accommodation", id],

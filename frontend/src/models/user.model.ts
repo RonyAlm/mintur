@@ -4,14 +4,15 @@ const roleSchema = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string().nullish(),
+  isSystemRole: z.boolean().catch(false),
 })
 
 const storedRoleSchema = z
   .union([
     roleSchema,
-    z.string().transform((name) => ({ id: "", name, description: null })),
+    z.string().transform((name) => ({ id: "", name, description: null, isSystemRole: false })),
   ])
-  .catch({ id: "", name: "", description: null })
+  .catch({ id: "", name: "", description: null, isSystemRole: false })
 
 export const userSchema = z.object({
   id: z.string(),

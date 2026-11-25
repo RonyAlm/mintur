@@ -85,7 +85,7 @@ const userOptions = [
   { id: "system-1", username: "system-user", firstName: "System", lastName: "User", email: "system@example.com", roleId: "role-system", isActive: true, mustChangePassword: false },
 ]
 
-function renderPage() {
+function renderPage({ isSystemRole = true }: { isSystemRole?: boolean } = {}) {
   const value = {
     user: {
       id: "system-admin",
@@ -93,7 +93,7 @@ function renderPage() {
       firstName: "System",
       lastName: "Admin",
       email: "admin@example.com",
-      role: { id: "role-system", name: "System", description: null },
+      role: { id: "role-system", name: "System", description: null, isSystemRole },
       permissions: [
         "organization_members:read",
         "organization_members:create",
@@ -128,7 +128,6 @@ describe("AccommodationDetailPage member controls", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(accommodationsApi.getById).mockResolvedValue(accommodation)
-    vi.mocked(rolesApi.getById).mockResolvedValue({ id: "role-system", name: "System", description: null, isSystemRole: true })
     vi.mocked(rolesApi.list).mockResolvedValue([
       { id: "role-user", name: "User", description: null, isSystemRole: false },
       { id: "role-system", name: "System", description: null, isSystemRole: true },
@@ -224,7 +223,6 @@ describe("AccommodationDetailPage member controls", () => {
   })
 
   it("keeps the per-accommodation statistics link for non-system users", async () => {
-    vi.mocked(rolesApi.getById).mockResolvedValue({ id: "role-user", name: "User", description: null, isSystemRole: false })
     vi.mocked(organizationsApi.listMine).mockResolvedValue([{
       organizationId: "org-1",
       userId: "member-1",
@@ -233,7 +231,7 @@ describe("AccommodationDetailPage member controls", () => {
     }])
     const user = userEvent.setup()
 
-    renderPage()
+    renderPage({ isSystemRole: false })
 
     const detailsLink = await screen.findByRole("link", { name: /Ver más detalles/ })
     await waitFor(() => expect(detailsLink).toHaveAttribute("href", "/alojamientos/stay-1/estadisticas"))
