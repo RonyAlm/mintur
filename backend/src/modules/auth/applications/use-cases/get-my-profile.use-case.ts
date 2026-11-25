@@ -35,6 +35,7 @@ export class GetMyProfileUseCase {
         id: role.id,
         name: role.name,
         description: role.description,
+        isSystemRole: role.isSystemRole,
       },
       permissions: permissions.length > 0 ? permissions.map((p) => p.name) : [],
     };
