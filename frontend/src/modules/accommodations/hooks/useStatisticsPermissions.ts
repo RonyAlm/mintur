@@ -16,7 +16,7 @@ import { useMyOrganizationMemberships } from "@/modules/organizations/hooks/useM
  */
 export function useStatisticsPermissions() {
   const auth = useContext(AuthContext)
-  const memberships = useMyOrganizationMemberships(auth?.user?.id)
+  const { memberships } = useMyOrganizationMemberships(auth?.user?.id)
 
   const isSystemRole = Boolean(auth?.user?.role?.isSystemRole)
   const isSystemRoleLoading = auth?.loading ?? true

@@ -46,7 +46,7 @@ function isDateRangeValid(range: DashboardDateRange): boolean {
  */
 export function useMinistryDashboard(isSystemRole = false) {
   const { user } = useAuth()
-  const memberships = useMyOrganizationMemberships(user?.id)
+  const { memberships } = useMyOrganizationMemberships(user?.id)
   const hasStatisticsAccess = memberships.length > 0 || isSystemRole
 
   const [period, setPeriod] = useState<MinistryPeriod>("7d")

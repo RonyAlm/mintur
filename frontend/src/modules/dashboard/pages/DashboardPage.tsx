@@ -12,11 +12,14 @@ import { resolveDashboardVariant } from "../utils/dashboard.utils"
  */
 export default function DashboardPage() {
   const { user } = useAuth()
-  const memberships = useMyOrganizationMemberships(user?.id)
+  const { memberships, isLoading: membershipsLoading } = useMyOrganizationMemberships(user?.id)
   const { isSystemRole, isSystemRoleLoading } = useStatisticsPermissions()
 
-  // Mientras se resuelve el rol de sistema, evita el parpadeo entre vistas.
-  if (isSystemRoleLoading) {
+  // Mientras se resuelven el rol de sistema y las membresías, evita el
+  // parpadeo entre vistas. Resolver antes hace que un usuario sin rol de
+  // sistema cuyas membresías aún no cargaron caiga en la vista de Ministerio,
+  // que dispara llamadas de alcance global (y devuelven 403 para no-sistema).
+  if (isSystemRoleLoading || membershipsLoading) {
     return (
       <div
         className="flex min-h-64 items-center justify-center gap-3"

@@ -4,12 +4,15 @@ import { organizationsApi, type OrganizationMembership } from "../api/organizati
 const EMPTY_MEMBERSHIPS: OrganizationMembership[] = []
 
 export function useMyOrganizationMemberships(userId: string | undefined) {
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["my-organization-memberships", userId],
     queryFn: () => organizationsApi.listMine(),
     enabled: Boolean(userId),
     retry: false,
   })
 
-  return data ?? EMPTY_MEMBERSHIPS
+  return {
+    memberships: data ?? EMPTY_MEMBERSHIPS,
+    isLoading,
+  }
 }

@@ -50,7 +50,7 @@ export function AppSidebar() {
   const [statisticsOpen, setStatisticsOpen] = useState(pathname.startsWith("/estadisticas") || pathname === "/reportes")
   const [accommodationsOpen, setAccommodationsOpen] = useState(pathname.startsWith("/alojamientos"))
   const [accommodationStatisticsOpen, setAccommodationStatisticsOpen] = useState(pathname.startsWith("/alojamientos/estadisticas"))
-  const memberships = useMyOrganizationMemberships(user?.id)
+  const { memberships } = useMyOrganizationMemberships(user?.id)
   const hasOrganizations = memberships.length > 0
   const { isSystemRole } = useStatisticsPermissions()
 

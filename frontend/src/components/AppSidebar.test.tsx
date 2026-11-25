@@ -21,7 +21,7 @@ vi.mock("@/modules/auth/hooks/useAuth", () => ({
 }))
 
 vi.mock("@/modules/organizations/hooks/useMyOrganizationMemberships", () => ({
-  useMyOrganizationMemberships: () => [],
+  useMyOrganizationMemberships: () => ({ memberships: [], isLoading: false }),
 }))
 
 vi.mock("@/modules/accommodations/hooks/useStatisticsPermissions", () => ({
