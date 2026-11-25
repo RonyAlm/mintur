@@ -30,10 +30,7 @@ vi.mock("../api/accommodations.api", () => ({
 
 vi.mock("../api/georef.api", () => ({
   georefApi: {
-    listProvinces: vi.fn().mockResolvedValue([
-      { id: "34", nombre: "Formosa" },
-      { id: "06", nombre: "Buenos Aires" },
-    ]),
+    listLocalities: vi.fn().mockResolvedValue([]),
   },
 }))
 
@@ -218,6 +215,9 @@ describe("AccommodationStatisticsPage", () => {
         { statisticId: "record-1", ageRange: "AGE_31_45", quantity: 0 },
         { statisticId: "record-1", ageRange: "AGE_46_60", quantity: 1 },
       ],
+      origins: [
+        { statisticId: "record-1", type: "PROVINCE", name: "Formosa", locality: "Clorinda", quantity: 2 },
+      ],
     })
     renderPage(["accommodation-statistics:read", "accommodation-statistics:update"])
 
@@ -228,6 +228,7 @@ describe("AccommodationStatisticsPage", () => {
     const recordSummary = screen.getByRole("region", { name: "Resumen del registro" })
     expect(within(recordSummary).getByText("2")).toBeInTheDocument()
     expect(screen.queryByText("31 a 45 años")).not.toBeInTheDocument()
+    expect(screen.getByText("Clorinda")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Volver a estadísticas del alojamiento" })).toHaveAttribute("href", "/alojamientos/stay-1/estadisticas")
     expect(screen.getByText("Registros")).toBeInTheDocument()
     expect(screen.queryByText("Mis Registros")).not.toBeInTheDocument()

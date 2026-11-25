@@ -15,6 +15,7 @@ import type {
 } from "../types/accommodation-statistics.types"
 import { BriefcaseIcon, Clock, InfoIcon, MapPin, Plus, Trash2, UsersIcon } from "lucide-react"
 import { ProvinceAutocomplete } from "./statistics/ProvinceAutocomplete"
+import { LocalityAutocomplete } from "./statistics/LocalityAutocomplete"
 import { useProvinceNames } from "../hooks/useProvinceNames"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
@@ -39,7 +40,7 @@ const purposeOptions: { value: AccommodationTravelPurpose; label: string }[] = [
   { value: "OTHER", label: "Otros" },
 ]
 
-type OriginDraft = { id: number; type: AccommodationOriginType; name: string; quantity: string }
+type OriginDraft = { id: number; type: AccommodationOriginType; name: string; locality: string; quantity: string }
 
 function todayAsDateInput() {
   const today = new Date()
@@ -107,13 +108,13 @@ export default function AccommodationDailyStatisticForm({
     ])) as Record<AccommodationTravelPurpose, string>,
   )
   const [origins, setOrigins] = useState<OriginDraft[]>(() => initialRecord?.origins.length
-    ? initialRecord.origins.map((origin, index) => ({ ...origin, id: index + 1, quantity: String(origin.quantity) }))
-    : [{ id: 1, type: "PROVINCE", name: "", quantity: "" }])
+    ? initialRecord.origins.map((origin, index) => ({ ...origin, id: index + 1, locality: origin.locality ?? "", quantity: String(origin.quantity) }))
+    : [{ id: 1, type: "PROVINCE", name: "", locality: "", quantity: "" }])
   const [error, setError] = useState<string | null>(null)
   const [warning, setWarning] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const { provinceNames, loading: provincesLoading, error: provincesError } = useProvinceNames()
+  const { provinces, provinceNames, loading: provincesLoading, error: provincesError } = useProvinceNames()
 
   const originsSubtotal = origins.reduce((sum, row) => sum + Number(row.quantity || 0), 0)
   const ageSubtotal = ageOptions.reduce((sum, { value }) => sum + Number(ageQuantities[value] || 0), 0)
@@ -134,7 +135,7 @@ export default function AccommodationDailyStatisticForm({
   function addOrigin() {
     setOrigins((rows) => [
       ...rows,
-      { id: rows.reduce((max, row) => Math.max(max, row.id), 0) + 1, type: "PROVINCE", name: "", quantity: "" },
+      { id: rows.reduce((max, row) => Math.max(max, row.id), 0) + 1, type: "PROVINCE", name: "", locality: "", quantity: "" },
     ])
   }
 
@@ -152,7 +153,12 @@ export default function AccommodationDailyStatisticForm({
       .filter(({ quantity }) => quantity > 0)
     const submittedOrigins = origins
       .filter((origin) => Number(origin.quantity) > 0)
-      .map(({ type, name, quantity }) => ({ type, name: name.trim(), quantity: Number(quantity || 0) }))
+      .map(({ type, name, locality, quantity }) => ({
+        type,
+        name: name.trim(),
+        ...(type === "PROVINCE" && locality.trim() ? { locality: locality.trim() } : {}),
+        quantity: Number(quantity || 0),
+      }))
 
     const seenOrigins = new Set<string>()
     for (const { type, name } of submittedOrigins) {
@@ -297,46 +303,27 @@ export default function AccommodationDailyStatisticForm({
                     <GuestSubtotalBadge assigned={originsSubtotal} total={guestsNumber} complete={originsComplete} />
                   </CardHeader>
                   <CardContent>
-                    <div className="mb-2 hidden grid-cols-[7rem_1fr_6rem_2rem] gap-3 px-1 text-xs font-medium text-muted-foreground sm:grid">
+                    <div className="mb-2 hidden grid-cols-[7rem_1fr_1fr_6rem_2rem] gap-3 px-1 text-xs font-medium text-muted-foreground sm:grid">
                       <span>Tipo</span>
                       <span>Nombre</span>
+                      <span>Localidad</span>
                       <span>Huéspedes</span>
                       <span />
                     </div>
                     <div className="grid gap-2">
                       {origins.map((origin, index) => (
-                        <div key={origin.id} className="grid items-start gap-3 rounded-xl border bg-muted/40 p-3 sm:grid-cols-[7rem_1fr_6rem_2rem]">
-                          <label className="grid gap-1 text-sm">
-                            <span className="text-xs font-medium text-muted-foreground sm:hidden">Tipo</span>
-                            <Select value={origin.type} onValueChange={(value) => { if (value) updateOrigin(origin.id, { type: value }) }}>
-                              <SelectTrigger aria-label={`Tipo de procedencia ${index + 1}`} className="h-8 w-full">
-                                <SelectValue>{(value) => (value === "COUNTRY" ? "País" : "Provincia")}</SelectValue>
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="PROVINCE">Provincia</SelectItem>
-                                <SelectItem value="COUNTRY">País</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </label>
-                          <label className="grid gap-1 text-sm">
-                            <span className="text-xs font-medium text-muted-foreground sm:hidden">{origin.type === "PROVINCE" ? "Provincia" : "País"}</span>
-                            {origin.type === "PROVINCE" && !provincesError ? (
-                              <ProvinceAutocomplete ariaLabel={`Nombre de procedencia ${index + 1}`} value={origin.name} onValueChange={(name) => updateOrigin(origin.id, { name })} options={provinceNames} loading={provincesLoading} placeholder="Buscar provincia…" />
-                            ) : (
-                              <Input aria-label={`Nombre de procedencia ${index + 1}`} value={origin.name} placeholder={origin.type === "PROVINCE" ? "Buscar provincia…" : "Buscar país…"} onChange={(event) => updateOrigin(origin.id, { name: event.target.value })} />
-                            )}
-                          </label>
-                          <label className="w-full grid gap-1 text-sm">
-                            <span className="text-xs font-medium text-muted-foreground sm:hidden">Huéspedes</span>
-                            <Input aria-label={`Huéspedes de procedencia ${index + 1}`}
-                            type="number" min="0" step="1" 
-                            className="tabular-nums" 
-                            value={origin.quantity} onChange={(event) => updateOrigin(origin.id, { quantity: event.target.value })} />
-                          </label>
-                          {origins.length > 1 ? (
-                            <Button type="button" variant="ghost" size="icon" aria-label={`Quitar procedencia ${index + 1}`} className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive" onClick={() => removeOrigin(origin.id)}><Trash2 className="size-4" /></Button>
-                          ) : null}
-                        </div>
+                        <OriginRow
+                          key={origin.id}
+                          origin={origin}
+                          index={index}
+                          originCount={origins.length}
+                          provinceNames={provinceNames}
+                          provinces={provinces}
+                          provincesLoading={provincesLoading}
+                          provincesError={provincesError}
+                          onUpdate={updateOrigin}
+                          onRemove={removeOrigin}
+                        />
                       ))}
                     </div>
                     <Button type="button" variant="outline" className="mt-3 w-full border-dashed" onClick={addOrigin}><Plus className="size-4" />Agregar procedencia</Button>
@@ -375,6 +362,78 @@ export default function AccommodationDailyStatisticForm({
               </Button>
             </div>
         </form>
+    </div>
+  )
+}
+
+function OriginRow({
+  origin,
+  index,
+  originCount,
+  provinceNames,
+  provinces,
+  provincesLoading,
+  provincesError,
+  onUpdate,
+  onRemove,
+}: {
+  origin: OriginDraft
+  index: number
+  originCount: number
+  provinceNames: string[]
+  provinces: { id: string; nombre: string }[]
+  provincesLoading: boolean
+  provincesError: boolean
+  onUpdate: (id: number, patch: Partial<OriginDraft>) => void
+  onRemove: (id: number) => void
+}) {
+  const provinceId = origin.type === "PROVINCE"
+    ? provinces.find(({ nombre }) => nombre === origin.name)?.id
+    : undefined
+  const hasProvinceName = origin.type === "PROVINCE" && Boolean(origin.name.trim())
+
+  return (
+    <div className="grid items-start gap-3 rounded-xl border bg-muted/40 p-3 sm:grid-cols-[7rem_1fr_1fr_6rem_2rem]">
+                          <label className="grid gap-1 text-sm">
+                            <span className="text-xs font-medium text-muted-foreground sm:hidden">Tipo</span>
+                            <Select value={origin.type} onValueChange={(value) => { if (value) onUpdate(origin.id, { type: value, locality: "" }) }}>
+                              <SelectTrigger aria-label={`Tipo de procedencia ${index + 1}`} className="h-8 w-full">
+                                <SelectValue>{(value) => (value === "COUNTRY" ? "País" : "Provincia")}</SelectValue>
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="PROVINCE">Provincia</SelectItem>
+                                <SelectItem value="COUNTRY">País</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </label>
+                          <label className="grid gap-1 text-sm">
+                            <span className="text-xs font-medium text-muted-foreground sm:hidden">{origin.type === "PROVINCE" ? "Provincia" : "País"}</span>
+                            {origin.type === "PROVINCE" && !provincesError ? (
+                              <ProvinceAutocomplete ariaLabel={`Nombre de procedencia ${index + 1}`} value={origin.name} onValueChange={(name) => onUpdate(origin.id, { name, locality: "" })} options={provinceNames} loading={provincesLoading} placeholder="Buscar provincia…" />
+                            ) : (
+                              <Input aria-label={`Nombre de procedencia ${index + 1}`} value={origin.name} placeholder={origin.type === "PROVINCE" ? "Buscar provincia…" : "Buscar país…"} onChange={(event) => onUpdate(origin.id, { name: event.target.value, locality: "" })} />
+                            )}
+                          </label>
+                          {hasProvinceName ? (
+                            <label className="grid gap-1 text-sm">
+                              <span className="text-xs font-medium text-muted-foreground sm:hidden">Localidad</span>
+                              {provinceId ? (
+                                <LocalityAutocomplete key={provinceId} provinceId={provinceId} ariaLabel={`Localidad de procedencia ${index + 1}`} value={origin.locality} onValueChange={(locality) => onUpdate(origin.id, { locality })} placeholder="Buscar localidad…" />
+                              ) : (
+                                <Input aria-label={`Localidad de procedencia ${index + 1}`} value={origin.locality} placeholder="Ingresar localidad…" onChange={(event) => onUpdate(origin.id, { locality: event.target.value })} />
+                              )}
+                            </label>
+                          ) : <div className="hidden sm:block" aria-hidden="true" />}
+                          <label className="w-full grid gap-1 text-sm">
+                            <span className="text-xs font-medium text-muted-foreground sm:hidden">Huéspedes</span>
+                            <Input aria-label={`Huéspedes de procedencia ${index + 1}`}
+                            type="number" min="0" step="1"
+                            className="tabular-nums"
+                            value={origin.quantity} onChange={(event) => onUpdate(origin.id, { quantity: event.target.value })} />
+                          </label>
+                          {originCount > 1 ? (
+                            <Button type="button" variant="ghost" size="icon" aria-label={`Quitar procedencia ${index + 1}`} className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive" onClick={() => onRemove(origin.id)}><Trash2 className="size-4" /></Button>
+                          ) : null}
     </div>
   )
 }

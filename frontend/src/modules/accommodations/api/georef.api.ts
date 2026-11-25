@@ -1,6 +1,6 @@
 import axios from "axios"
 
-export interface GeorefProvince {
+export interface GeorefLocality {
   id: string
   nombre: string
 }
@@ -10,11 +10,25 @@ const georefClient = axios.create({
 })
 
 export const georefApi = {
-  /** Devuelve las provincias argentinas (id y nombre) desde la API Georef de datos.gob.ar. */
-  async listProvinces(): Promise<GeorefProvince[]> {
-    const { data } = await georefClient.get<{ provincias: GeorefProvince[] }>("/provincias", {
-      params: { campos: "id,nombre", max: 30 },
+  /**
+   * Returns the localities belonging to an Argentine province, optionally
+   * filtered by name. Uses a small page size so callers search on demand
+   * instead of downloading the full catalogue (which trips Georef rate limits).
+   */
+  async listLocalities(
+    provinceId: string,
+    options: { nombre?: string; max?: number } = {},
+  ): Promise<GeorefLocality[]> {
+    const { nombre, max = 20 } = options
+    const { data } = await georefClient.get<{ localidades: GeorefLocality[] }>("/localidades", {
+      params: {
+        provincia: provinceId,
+        ...(nombre ? { nombre } : {}),
+        campos: "id,nombre",
+        orden: "nombre",
+        max,
+      },
     })
-    return data.provincias
+    return data.localidades
   },
 }

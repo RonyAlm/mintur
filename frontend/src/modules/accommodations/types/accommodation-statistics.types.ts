@@ -24,7 +24,7 @@ export interface CreateAccommodationDailyStatisticRequest {
   totalGuests: number
   ageRanges: { ageRange: AccommodationAgeRange; quantity: number }[]
   travelPurposes: { purpose: AccommodationTravelPurpose; quantity: number }[]
-  origins: { type: AccommodationOriginType; name: string; quantity: number }[]
+  origins: { type: AccommodationOriginType; name: string; locality?: string; quantity: number }[]
 }
 
 export type UpdateAccommodationDailyStatisticRequest = Pick<
@@ -39,7 +39,7 @@ export interface AccommodationDailyStatistic {
   totalGuests: number
   ageRanges: { statisticId: string; ageRange: AccommodationAgeRange; quantity: number }[]
   travelPurposes: { statisticId: string; purpose: AccommodationTravelPurpose; quantity: number }[]
-  origins: { statisticId: string; type: AccommodationOriginType; name: string; quantity: number }[]
+  origins: { statisticId: string; type: AccommodationOriginType; name: string; locality?: string | null; quantity: number }[]
 }
 
 export interface AccommodationStatisticsSummary {
@@ -48,7 +48,7 @@ export interface AccommodationStatisticsSummary {
   totalGuests: number
   ageRanges: { ageRange: AccommodationAgeRange; quantity: number }[]
   travelPurposes: { purpose: AccommodationTravelPurpose; quantity: number }[]
-  origins: { type: AccommodationOriginType; name: string; quantity: number }[]
+  origins: { type: AccommodationOriginType; name: string; locality?: string | null; quantity: number }[]
 }
 
 export interface AllAccommodationsStatisticsSummary extends AccommodationStatisticsSummary {

@@ -125,11 +125,39 @@ describe("exportAccommodationStatisticsToPdf", () => {
       ["Trabajo", "10"],
     ])
 
-    expect(origins.head).toEqual([["Procedencia", "Tipo", "Huéspedes"]])
+    expect(origins.head).toEqual([["Procedencia", "Tipo", "Localidad", "Huéspedes"]])
     expect(origins.body).toEqual([
-      ["Formosa", "Provincia", "25"],
-      ["Brasil", "País", "15"],
+      ["Formosa", "Provincia", "—", "25"],
+      ["Brasil", "País", "—", "15"],
     ])
+  })
+
+  it("includes the locality in the origins table and chart when present", () => {
+    const summaryWithLocality: AccommodationStatisticsSummary = {
+      ...summary,
+      origins: [
+        { type: "PROVINCE", name: "Córdoba", locality: "Carlos Paz", quantity: 25 },
+        { type: "COUNTRY", name: "Brasil", quantity: 15 },
+      ],
+    }
+
+    exportAccommodationStatisticsToPdf(summaryWithLocality, records, {
+      range: { from: "2026-10-01", to: "2026-10-31" },
+    })
+
+    const originsTable = autoTableMock.mock.calls.map(
+      (call) => call[1] as { head: string[][]; body: string[][] },
+    )[3]
+    expect(originsTable.body).toEqual([
+      ["Córdoba", "Provincia", "Carlos Paz", "25"],
+      ["Brasil", "País", "—", "15"],
+    ])
+    expect(textMock).toHaveBeenCalledWith(
+      "Córdoba — Carlos Paz (Provincia)",
+      expect.any(Number),
+      expect.any(Number),
+      expect.anything(),
+    )
   })
 
   it("reports the global summary scope with its own counters and without a daily trend", () => {

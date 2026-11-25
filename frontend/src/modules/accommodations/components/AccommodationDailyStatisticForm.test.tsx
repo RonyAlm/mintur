@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { accommodationStatisticsApi } from "../api/accommodation-statistics.api"
+import { georefApi } from "../api/georef.api"
 import AccommodationDailyStatisticForm from "./AccommodationDailyStatisticForm"
 
 vi.mock("../api/accommodation-statistics.api", () => ({
@@ -13,12 +14,9 @@ vi.mock("../api/accommodation-statistics.api", () => ({
 
 vi.mock("../api/georef.api", () => ({
   georefApi: {
-    listProvinces: vi.fn().mockResolvedValue([
-      { id: "34", nombre: "Formosa" },
-      { id: "22", nombre: "Chaco" },
-      { id: "18", nombre: "Corrientes" },
-      { id: "06", nombre: "Buenos Aires" },
-    ]),
+    listLocalities: vi.fn().mockImplementation(async (provinceId: string) => provinceId === "34"
+      ? [{ id: "34001", nombre: "Clorinda" }]
+      : [{ id: "18002", nombre: "Goya" }]),
   },
 }))
 
@@ -29,6 +27,11 @@ async function switchTab(user: ReturnType<typeof userEvent.setup>, name: string)
 async function pickProvince(user: ReturnType<typeof userEvent.setup>, index: number, province: string) {
   await user.click(screen.getByRole("combobox", { name: `Nombre de procedencia ${index}` }))
   await user.click(await screen.findByRole("option", { name: province }))
+}
+
+async function pickLocality(user: ReturnType<typeof userEvent.setup>, index: number, locality: string) {
+  await user.click(screen.getByRole("combobox", { name: `Localidad de procedencia ${index}` }))
+  await user.click(await screen.findByRole("option", { name: locality }))
 }
 
 describe("AccommodationDailyStatisticForm", () => {
@@ -154,6 +157,29 @@ describe("AccommodationDailyStatisticForm", () => {
     // Seleccionar una opción completa el valor.
     await user.click(screen.getByRole("option", { name: "Chaco" }))
     expect(nameInput).toHaveValue("Chaco")
+  })
+
+  it("loads localities for the selected province and submits the optional locality", async () => {
+    const user = userEvent.setup()
+    render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
+
+    fireEvent.change(screen.getByLabelText("Total de huéspedes"), { target: { value: "1" } })
+    fireEvent.change(screen.getByLabelText("18 a 30 años"), { target: { value: "1" } })
+    await switchTab(user, "Motivos de viaje")
+    fireEvent.change(screen.getByLabelText("Motivo Turismo"), { target: { value: "1" } })
+    await switchTab(user, "Procedencias")
+    await pickProvince(user, 1, "Formosa")
+    await pickLocality(user, 1, "Clorinda")
+    await pickProvince(user, 1, "Corrientes")
+    expect(screen.getByRole("combobox", { name: "Localidad de procedencia 1" })).toHaveValue("")
+    await pickLocality(user, 1, "Goya")
+    fireEvent.change(screen.getByLabelText("Huéspedes de procedencia 1"), { target: { value: "1" } })
+    fireEvent.click(screen.getByRole("button", { name: "Guardar estadística" }))
+
+    expect(georefApi.listLocalities).toHaveBeenCalledWith("18", expect.anything())
+    await waitFor(() => expect(accommodationStatisticsApi.createDailyStatistic).toHaveBeenCalledWith(expect.objectContaining({
+      origins: [{ type: "PROVINCE", name: "Corrientes", locality: "Goya", quantity: 1 }],
+    })))
   })
 
   it("shows a live subtotal of assigned guests per origin", async () => {

@@ -12,6 +12,11 @@ const chartConfig = {
 
 const chartColors = ["#2563EB", "#06B6D4", "#10B981", "#F59E0B", "#F43F5E", "#8B5CF6", "#14B8A6", "#F97316"]
 
+function originDisplayName(origin: { name: string; locality?: string | null }) {
+  const locality = origin.locality?.trim()
+  return locality ? `${origin.name} — ${locality}` : origin.name
+}
+
 function SummaryCard({ title, value, description, icon }: { title: string; value: string | number; description: string, icon: string }) {
   let IconCard = Users2Icon
   if (icon) {
@@ -50,7 +55,7 @@ export default function AccommodationStatisticsReports({ summary, records }: Acc
   const chartData = summary.ageRanges.map(({ ageRange, quantity }) => ({ name: ageLabels[ageRange] ?? ageRange, quantity }))
   const purposeChartData = summary.travelPurposes.map(({ purpose, quantity }) => ({ name: purposeLabels[purpose] ?? purpose, quantity }))
   const originChartData = summary.origins.map((origin) => ({
-    name: `${origin.name} (${originTypeLabels[origin.type] ?? origin.type})`,
+    name: `${originDisplayName(origin)} (${originTypeLabels[origin.type] ?? origin.type})`,
     quantity: origin.quantity,
   }))
   const guestTrendData = [...records]
@@ -163,9 +168,9 @@ export default function AccommodationStatisticsReports({ summary, records }: Acc
             className="mb-6">
             <h3 className="mb-4 text-sm">Huéspedes por procedencia</h3>
             <ChartContainer config={chartConfig}
-              className="h-72 w-full">
+              className="h-fit max-h-120 w-full">
               <BarChart accessibilityLayer layout="vertical"
-                data={originChartData} margin={{ left: 8, right: 16 }}>
+                data={originChartData} margin={{ left: 0, bottom: 0, right: 16 }}>
                 <CartesianGrid horizontal={false} />
                 <XAxis type="number" allowDecimals={false}
                   tickLine={false} axisLine={false} />
@@ -175,30 +180,34 @@ export default function AccommodationStatisticsReports({ summary, records }: Acc
                 <Bar dataKey="quantity"
                   radius={4}>{originChartData.map((item, index) =>
                     <Cell key={item.name} fill={chartColors[index % chartColors.length]} />)}
-                </Bar></BarChart></ChartContainer>
+                </Bar>
+              </BarChart>
+            </ChartContainer>
           </section>}
         {summary.origins.length ?
-        <Table aria-label="Procedencia de los huéspedes"  className="border border-green-100 dark:border-green-900/40 mt-4">
-          <TableHeader className="bg-green-100 dark:bg-green-900/40">
-            <TableRow>
-              <TableHead>Procedencia</TableHead>
-              <TableHead>Tipo</TableHead>
-              <TableHead className="text-right">Huéspedes</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {summary.origins.map((origin, index) =>
-              <TableRow key={`${origin.type}-${origin.name}-${index}`}>
-                <TableCell className="font-medium">{origin.name}</TableCell>
-                <TableCell>
-                  {originTypeLabels[origin.type] ?? origin.type}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {origin.quantity.toLocaleString("es-AR")}
-                </TableCell>
-              </TableRow>)}
-          </TableBody>
-        </Table>
+          <Table aria-label="Procedencia de los huéspedes" className="border border-green-100 dark:border-green-900/40 mt-4">
+            <TableHeader className="bg-green-100 dark:bg-green-900/40">
+              <TableRow>
+                <TableHead>Procedencia</TableHead>
+                <TableHead>Tipo</TableHead>
+                <TableHead>Localidad</TableHead>
+                <TableHead className="text-right">Huéspedes</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {summary.origins.map((origin, index) =>
+                <TableRow key={`${origin.type}-${origin.name}-${origin.locality ?? ""}-${index}`}>
+                  <TableCell className="font-medium">{origin.name}</TableCell>
+                  <TableCell>
+                    {originTypeLabels[origin.type] ?? origin.type}
+                  </TableCell>
+                  <TableCell>{origin.locality?.trim() || "—"}</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {origin.quantity.toLocaleString("es-AR")}
+                  </TableCell>
+                </TableRow>)}
+            </TableBody>
+          </Table>
           : <p className="py-8 text-center text-sm text-muted-foreground">Sin datos de procedencia para mostrar.</p>}
       </CardContent>
     </Card>

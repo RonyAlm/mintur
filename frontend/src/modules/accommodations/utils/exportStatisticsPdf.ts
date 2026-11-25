@@ -68,6 +68,11 @@ function toNumber(value: number) {
   return value.toLocaleString("es-AR")
 }
 
+function originDisplayName(origin: { name: string; locality?: string | null }) {
+  const locality = origin.locality?.trim()
+  return locality ? `${origin.name} — ${locality}` : origin.name
+}
+
 function drawVerticalBarChart(
   doc: jsPDF,
   data: ChartDatum[],
@@ -444,7 +449,7 @@ export function exportAccommodationStatisticsToPdf(
 
   // ── Procedencia de los huéspedes ─────────────────────────────────────────
   const originData = summary.origins.map((origin, index) => ({
-    label: `${origin.name} (${originTypeLabels[origin.type] ?? origin.type})`,
+    label: `${originDisplayName(origin)} (${originTypeLabels[origin.type] ?? origin.type})`,
     value: origin.quantity,
     color: colorFor(index),
   }))
@@ -461,10 +466,11 @@ export function exportAccommodationStatisticsToPdf(
     })
     cursorY += chartHeight + 8
     drawTable(
-      ["Procedencia", "Tipo", "Huéspedes"],
+      ["Procedencia", "Tipo", "Localidad", "Huéspedes"],
       summary.origins.map((origin) => [
         origin.name,
         originTypeLabels[origin.type] ?? origin.type,
+        origin.locality?.trim() || "—",
         toNumber(origin.quantity),
       ]),
     )

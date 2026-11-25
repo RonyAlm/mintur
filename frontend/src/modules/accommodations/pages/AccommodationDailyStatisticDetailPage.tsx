@@ -196,14 +196,15 @@ export default function AccommodationDailyStatisticDetailPage() {
                 <TableHeader className="bg-green-100 dark:bg-green-900/30">
                   <TableRow>
                     <TableHead>Procedencia</TableHead>
-                    <TableHead>
-                      Tipo</TableHead>
+                    <TableHead>Tipo</TableHead>
+                    <TableHead>Localidad</TableHead>
                     <TableHead className="text-right">Huéspedes</TableHead>
                   </TableRow>
                 </TableHeader><TableBody>{origins.map((origin, index) =>
                   <TableRow key={`${origin.type}-${origin.name}-${index}`}>
                     <TableCell>{origin.name}</TableCell>
                     <TableCell>{origin.type === "PROVINCE" ? "Provincia" : "País"}</TableCell>
+                    <TableCell>{origin.locality || "—"}</TableCell>
                     <TableCell className="text-right tabular-nums">{origin.quantity}</TableCell>
                   </TableRow>)}
                 </TableBody>
