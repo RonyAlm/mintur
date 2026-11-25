@@ -211,6 +211,7 @@ export const AccommodationStatisticOriginScalarFieldEnum = {
   statisticId: 'statisticId',
   type: 'type',
   name: 'name',
+  locality: 'locality',
   quantity: 'quantity'
 } as const
 

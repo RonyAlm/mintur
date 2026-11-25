@@ -4,9 +4,11 @@ import {
   IsEnum,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
   IsUUID,
   Min,
+  Validate,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -16,6 +18,7 @@ import {
   AccommodationOriginType,
   AccommodationTravelPurpose,
 } from '../../../domain/entities';
+import { OriginLocalityProvinceConstraint } from './origin-locality.validator';
 
 class AgeRangeDto {
   @IsEnum(AccommodationAgeRange)
@@ -42,6 +45,12 @@ class OriginDto {
   @IsString()
   @IsNotEmpty()
   name!: string;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @Validate(OriginLocalityProvinceConstraint)
+  locality?: string | null;
 
   @IsInt()
   @Min(0)

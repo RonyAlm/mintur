@@ -89,8 +89,12 @@ export class GetAccommodationStatisticsSummaryUseCase {
 
     statistics.forEach((stat) => {
       stat.origins.forEach((origin) => {
+        const locality = origin.locality?.trim() || null;
         const existingOrigin = origins.find(
-          (o) => o.type === origin.type && o.name === origin.name,
+          (o) =>
+            o.type === origin.type &&
+            o.name === origin.name &&
+            (o.locality ?? null) === locality,
         );
         if (existingOrigin) {
           existingOrigin.quantity += origin.quantity;
@@ -99,6 +103,7 @@ export class GetAccommodationStatisticsSummaryUseCase {
             statisticId: stat.id,
             type: origin.type,
             name: origin.name,
+            ...(locality ? { locality } : {}),
             quantity: origin.quantity,
           });
         }

@@ -39,6 +39,7 @@ export class PrismaAccommodationStatisticRepository implements AccommodationStat
             create: statistic.origins.map((origin) => ({
               type: origin.type,
               name: origin.name,
+              locality: origin.locality ?? null,
               quantity: origin.quantity,
             })),
           },
@@ -187,6 +188,7 @@ export class PrismaAccommodationStatisticRepository implements AccommodationStat
             create: statistic.origins.map((origin) => ({
               type: origin.type,
               name: origin.name,
+              locality: origin.locality ?? null,
               quantity: origin.quantity,
             })),
           },

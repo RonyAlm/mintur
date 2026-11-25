@@ -47,4 +47,49 @@ describe('GetAccommodationStatisticsSummaryUseCase', () => {
       { statisticId: 'stat-1', type: 'COUNTRY', name: 'Buenos Aires', quantity: 1 },
     ]);
   });
+
+  it('preserves locality for province origins and groups by locality', async () => {
+    const statistics = [
+      {
+        id: 'stat-1',
+        totalGuests: 2,
+        ageRanges: [],
+        travelPurposes: [],
+        origins: [{ type: 'PROVINCE', name: 'Córdoba', locality: 'Carlos Paz', quantity: 2 }],
+      },
+      {
+        id: 'stat-2',
+        totalGuests: 1,
+        ageRanges: [],
+        travelPurposes: [],
+        origins: [{ type: 'PROVINCE', name: 'Córdoba', locality: 'Córdoba', quantity: 1 }],
+      },
+    ];
+    const accommodationStatisticRepository = {
+      findByAccommodationId: jest.fn().mockResolvedValue(statistics),
+    };
+    const accommodationRepository = {
+      findById: jest.fn().mockResolvedValue({ organizationId: 'org-1' }),
+    };
+    const organizationAccessService = {
+      isSystemAdmin: jest.fn().mockResolvedValue(true),
+    };
+    const useCase = new GetAccommodationStatisticsSummaryUseCase(
+      accommodationStatisticRepository as never,
+      accommodationRepository as never,
+      organizationAccessService as never,
+    );
+
+    const result = await useCase.execute({
+      currentUser: { id: 'user-1', roleId: 'admin' },
+      accommodationId: 'accommodation-1',
+      from: new Date('2026-10-01'),
+      to: new Date('2026-10-31'),
+    });
+
+    expect(result.origins).toEqual([
+      { statisticId: 'stat-1', type: 'PROVINCE', name: 'Córdoba', locality: 'Carlos Paz', quantity: 2 },
+      { statisticId: 'stat-2', type: 'PROVINCE', name: 'Córdoba', locality: 'Córdoba', quantity: 1 },
+    ]);
+  });
 });

@@ -26,6 +26,7 @@ export interface AccommodationStatisticOrigin {
   statisticId: string;
   type: AccommodationOriginType;
   name: string;
+  locality?: string | null;
   quantity: number;
 }
 

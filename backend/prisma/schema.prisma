@@ -241,6 +241,7 @@ model AccommodationStatisticOrigin {
   statisticId String
   type        AccommodationOriginType
   name        String
+  locality    String?
   quantity    Int
 
   statistic AccommodationDailyStatistic @relation( fields: [statisticId], references: [id], onDelete: Cascade  )

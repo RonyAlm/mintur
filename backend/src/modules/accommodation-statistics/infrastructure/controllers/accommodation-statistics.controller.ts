@@ -147,6 +147,7 @@ export class AccommodationStatisticsController {
       origins: dto.origins.map((origin) => ({
         type: origin.type,
         name: origin.name,
+        locality: origin.locality ?? null,
         quantity: origin.quantity,
       })) as AccommodationStatisticOrigin[],
     });
@@ -181,6 +182,7 @@ export class AccommodationStatisticsController {
         statisticId,
         type: origin.type,
         name: origin.name,
+        locality: origin.locality ?? null,
         quantity: origin.quantity,
       })),
     });

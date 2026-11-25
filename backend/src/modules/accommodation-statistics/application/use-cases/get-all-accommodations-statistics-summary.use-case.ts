@@ -35,6 +35,7 @@ export interface GetAllAccommodationsStatisticsSummary {
   origins: {
     type: AccommodationOriginType;
     name: string;
+    locality?: string | null;
     quantity: number;
   }[];
 }
@@ -118,12 +119,18 @@ export class GetAllAccommodationsStatisticsSummaryUseCase {
   private aggregateOrigins(statistics: AccommodationDailyStatistic[]) {
     const quantities = new Map<
       string,
-      { type: AccommodationOriginType; name: string; quantity: number }
+      {
+        type: AccommodationOriginType;
+        name: string;
+        locality?: string | null;
+        quantity: number;
+      }
     >();
 
     for (const stat of statistics) {
       for (const origin of stat.origins) {
-        const key = `${origin.type}\u0000${origin.name}`;
+        const locality = origin.locality?.trim() || null;
+        const key = `${origin.type}\u0000${origin.name}\u0000${locality ?? ''}`;
         const aggregated = quantities.get(key);
         if (aggregated) {
           aggregated.quantity += origin.quantity;
@@ -131,6 +138,7 @@ export class GetAllAccommodationsStatisticsSummaryUseCase {
           quantities.set(key, {
             type: origin.type,
             name: origin.name,
+            ...(locality ? { locality } : {}),
             quantity: origin.quantity,
           });
         }
