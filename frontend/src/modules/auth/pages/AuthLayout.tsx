@@ -47,7 +47,7 @@ const AuthLayout = () => {
       </main>
 
       <aside className="relative hidden w-full max-w-[50%] flex-col justify-between overflow-hidden rounded-2xl
-       bg-[url('@/assets/img/img-banado.jpg')] bg-cover bg-center bg-no-repeat text-left p-6 text-white lg:flex xl:max-w-2xl">
+       bg-[url('@/assets/img/img-banado.avif')] bg-cover bg-center bg-no-repeat text-left p-6 text-white lg:flex xl:max-w-2xl">
 
          <div className="absolute inset-0 bg-green-700/50 dark:bg-green-900/50"></div>
 
