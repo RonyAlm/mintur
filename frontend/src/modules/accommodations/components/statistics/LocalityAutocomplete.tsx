@@ -86,14 +86,12 @@ export function LocalityAutocomplete({
 }: LocalityAutocompleteProps) {
   const [query, setQuery] = useState("")
   const [options, setOptions] = useState<string[]>([])
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const requestIdRef = useRef(0)
 
   useEffect(() => {
     const requestId = ++requestIdRef.current
-    setLoading(true)
-    setError(false)
 
     const timeout = setTimeout(() => {
       loadLocalities(provinceId, query)
@@ -114,6 +112,12 @@ export function LocalityAutocomplete({
       clearTimeout(timeout)
     }
   }, [provinceId, query])
+
+  function handleInputValueChange(nextQuery: string) {
+    setQuery(nextQuery)
+    setLoading(true)
+    setError(false)
+  }
 
   if (error) {
     return (
@@ -136,7 +140,7 @@ export function LocalityAutocomplete({
       items={options}
       value={value || null}
       onValueChange={(selected) => onValueChange(selected ?? "")}
-      onInputValueChange={setQuery}
+      onInputValueChange={handleInputValueChange}
       filter={() => true}
     >
       <ComboboxInput
