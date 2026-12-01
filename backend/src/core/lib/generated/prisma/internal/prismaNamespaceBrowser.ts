@@ -182,6 +182,7 @@ export const AccommodationDailyStatisticScalarFieldEnum = {
   accommodationId: 'accommodationId',
   date: 'date',
   totalGuests: 'totalGuests',
+  occupiedRooms: 'occupiedRooms',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

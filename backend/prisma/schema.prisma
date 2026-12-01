@@ -199,6 +199,7 @@ model AccommodationDailyStatistic {
 
   date        DateTime @db.Date
   totalGuests Int //Total huespedes
+  occupiedRooms Int? //Habitaciones ocupadas
 
   accommodation Accommodation @relation( fields: [accommodationId], references: [id], onDelete: Cascade )
 
