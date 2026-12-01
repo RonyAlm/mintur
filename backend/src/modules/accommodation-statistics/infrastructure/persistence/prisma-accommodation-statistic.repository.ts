@@ -20,6 +20,7 @@ export class PrismaAccommodationStatisticRepository implements AccommodationStat
           accommodationId: statistic.accommodationId,
           date: statistic.date,
           totalGuests: statistic.totalGuests,
+          occupiedRooms: statistic.occupiedRooms ?? null,
 
           ageRanges: {
             create: statistic.ageRanges.map((ageRange) => ({
@@ -169,6 +170,7 @@ export class PrismaAccommodationStatisticRepository implements AccommodationStat
         data: {
           date: statistic.date,
           totalGuests: statistic.totalGuests,
+          occupiedRooms: statistic.occupiedRooms ?? null,
 
           ageRanges: {
             create: statistic.ageRanges.map((ageRange) => ({

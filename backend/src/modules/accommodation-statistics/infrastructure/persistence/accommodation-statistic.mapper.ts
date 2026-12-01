@@ -28,6 +28,7 @@ export class AccommodationStatisticMapper {
       accommodationId: raw.accommodationId,
       date: raw.date,
       totalGuests: raw.totalGuests,
+      occupiedRooms: raw.occupiedRooms ?? null,
       ageRanges: raw.ageRanges,
       travelPurposes: raw.travelPurposes,
       origins: raw.origins,

@@ -133,6 +133,7 @@ export class AccommodationStatisticsController {
       accommodationId: dto.accommodationId,
       date: new Date(dto.date),
       totalGuests: dto.totalGuests,
+      occupiedRooms: dto.occupiedRooms ?? null,
 
       ageRanges: dto.ageRanges.map((ageRange) => ({
         ageRange: ageRange.ageRange,
@@ -165,6 +166,7 @@ export class AccommodationStatisticsController {
       currentUser,
 
       totalGuests: dto.totalGuests,
+      occupiedRooms: dto.occupiedRooms ?? null,
 
       ageRanges: dto.ageRanges.map((ageRange) => ({
         statisticId,
