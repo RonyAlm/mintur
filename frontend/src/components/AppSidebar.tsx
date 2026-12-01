@@ -12,7 +12,8 @@ import {
   FileChartPieIcon,
   CalendarPlusIcon,
   CalendarCheckIcon,
-  Table2Icon
+  Table2Icon,
+  SettingsIcon
 } from "lucide-react"
 
 import {
@@ -35,7 +36,7 @@ import { getVisibleModules } from "@/lib/modules"
 import { cn } from "@/lib/utils"
 import { useMyOrganizationMemberships } from "@/modules/organizations/hooks/useMyOrganizationMemberships"
 import { useStatisticsPermissions } from "@/modules/accommodations/hooks/useStatisticsPermissions"
-import estrellita from "@/assets/img/estrellita-blanco.png"
+import estrellita from "@/assets/img/sudatur-logo.png"
 
 interface NavItem {
   title: string
@@ -115,9 +116,9 @@ export function AppSidebar() {
               </div>
 
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">Mintur</span>
+                <span className="truncate font-semibold">SUDaTur</span>
                 <span className="truncate text-xs opacity-70">
-                  Plataforma turística
+                  Sistema de Datos Turísticos
                 </span>
               </div>
             </SidebarMenuButton>
@@ -227,52 +228,63 @@ export function AppSidebar() {
                 </SidebarMenuSub>}
               </SidebarMenuItem>
             </SidebarMenu>}
-            {(canSeeUsers || canSeeRoles) && (
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    // isActive={pathname.startsWith("/usuarios") || pathname.startsWith("/roles")}
-                    tooltip="Usuarios"
-                    aria-expanded={usersOpen}
-                    onClick={() => setUsersOpen((open) => !open)}
-                  >
-                    <UsersIcon aria-hidden="true" />
-                    <span>Sistema</span>
-                    <ChevronDownIcon className={cn("ml-auto transition-transform", usersOpen && "rotate-180")} aria-hidden="true" />
-                  </SidebarMenuButton>
-                  {usersOpen && (
-                    <SidebarMenuSub >
-                      {canSeeUsers &&
-                        <SidebarMenuSubItem>
-                          <SidebarMenuSubButton
-                            isActive={pathname.startsWith("/usuarios")} render={<Link to="/usuarios" />}>
-                            <UsersIcon className="" aria-hidden="true" /><span>Usuarios</span>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>}
-                      {canSeeRoles &&
-                        <SidebarMenuSubItem>
-                          <SidebarMenuSubButton isActive={pathname.startsWith("/roles")} render={<Link to="/roles" />}>
-                            <ShieldCheckIcon className="" aria-hidden="true" /><span>Roles y permisos</span>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>}
-                    </SidebarMenuSub>
-                  )}
-                </SidebarMenuItem>
-              </SidebarMenu>
-            )}
+
           </SidebarGroupContent>
         </SidebarGroup>
 
         {/* Grupo solo si existen módulos de sistema autorizados */}
-        {/* {systemItems.length > 0 && (
+        {
           <SidebarGroup>
-            <SidebarGroupLabel>Sistema</SidebarGroupLabel>
+            <SidebarGroupLabel>Administración</SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>{renderItems(systemItems)}</SidebarMenu>
+              {(canSeeUsers || canSeeRoles) && (
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      // isActive={pathname.startsWith("/usuarios") || pathname.startsWith("/roles")}
+                      tooltip="Usuarios"
+                      aria-expanded={usersOpen}
+                      onClick={() => setUsersOpen((open) => !open)}
+                    >
+                      <UsersIcon aria-hidden="true" />
+                      <span>Sistema</span>
+                      <ChevronDownIcon className={cn("ml-auto transition-transform", usersOpen && "rotate-180")} aria-hidden="true" />
+                    </SidebarMenuButton>
+                    {usersOpen && (
+                      <SidebarMenuSub >
+                        {canSeeUsers &&
+                          <SidebarMenuSubItem>
+                            <SidebarMenuSubButton
+                              isActive={pathname.startsWith("/usuarios")} render={<Link to="/usuarios" />}>
+                              <UsersIcon className="" aria-hidden="true" /><span>Usuarios</span>
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>}
+                        {canSeeRoles &&
+                          <SidebarMenuSubItem>
+                            <SidebarMenuSubButton isActive={pathname.startsWith("/roles")} render={<Link to="/roles" />}>
+                              <ShieldCheckIcon className="" aria-hidden="true" /><span>Roles y permisos</span>
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>}
+                      </SidebarMenuSub>
+                    )}
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              )}
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton 
+                    isActive={pathname === "/perfil" ||  pathname === "/perfil/cambiar-password" } 
+                    render={<Link to="/perfil" />}>
+                    <SettingsIcon aria-hidden="true" />
+                    <span>Configuración</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
-        )}
-        <SidebarGroup>
+        }
+        {
+        /*<SidebarGroup>
           <SidebarGroupLabel>Configuración</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
