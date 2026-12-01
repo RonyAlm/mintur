@@ -19,6 +19,7 @@ export interface CreateAccommodationDailyStatisticInput {
   accommodationId: string;
   date: Date;
   totalGuests: number;
+  occupiedRooms?: number | null;
   ageRanges: AccommodationStatisticAgeRange[];
   travelPurposes: AccommodationStatisticTravelPurpose[];
   origins: AccommodationStatisticOrigin[];
@@ -71,6 +72,7 @@ export class CreateAccommodationDailyStatisticUseCase {
       accommodationId: input.accommodationId,
       date: input.date,
       totalGuests: input.totalGuests,
+      occupiedRooms: input.occupiedRooms ?? null,
       ageRanges: input.ageRanges,
       travelPurposes: input.travelPurposes,
       origins: input.origins,

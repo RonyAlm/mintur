@@ -3,6 +3,7 @@ export interface AccommodationDailyStatistic {
   accommodationId: string;
   date: Date;
   totalGuests: number;
+  occupiedRooms?: number | null;
   ageRanges: AccommodationStatisticAgeRange[];
   travelPurposes: AccommodationStatisticTravelPurpose[];
   origins: AccommodationStatisticOrigin[];

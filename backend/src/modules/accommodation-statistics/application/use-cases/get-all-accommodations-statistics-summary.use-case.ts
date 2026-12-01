@@ -11,6 +11,7 @@ import {
   AccommodationTravelPurpose,
 } from '../../domain';
 import { OrganizationAccessService } from '../../../../modules/organizations/applications';
+import { AccommodationRepository } from '../../../../modules/accommodations/domain';
 
 export interface GetAllAccommodationsStatisticsSummaryInput {
   currentUser: { id: string; roleId: string };
@@ -24,6 +25,8 @@ export interface GetAllAccommodationsStatisticsSummary {
   totalGuests: number;
   totalRecords: number;
   accomodationsCount: number;
+  capacityOccupancyPercentage: number | null;
+  roomsOccupancyPercentage: number | null;
   ageRanges: {
     ageRange: AccommodationAgeRange;
     quantity: number;
@@ -44,6 +47,7 @@ export interface GetAllAccommodationsStatisticsSummary {
 export class GetAllAccommodationsStatisticsSummaryUseCase {
   constructor(
     private readonly accommodationStatisticRepository: AccommodationStatisticRepository,
+    private readonly accommodationRepository: AccommodationRepository,
     private readonly organizationAccessService: OrganizationAccessService,
   ) {}
 
@@ -64,6 +68,10 @@ export class GetAllAccommodationsStatisticsSummaryUseCase {
       input.from,
       input.to,
     );
+    const accommodations = await this.accommodationRepository.findAll();
+    const accommodationsById = new Map(
+      accommodations.map((accommodation) => [accommodation.id, accommodation]),
+    );
 
     return {
       from: input.from,
@@ -73,10 +81,59 @@ export class GetAllAccommodationsStatisticsSummaryUseCase {
       accomodationsCount: new Set(
         statistics.map((stat) => stat.accommodationId),
       ).size,
+      capacityOccupancyPercentage: this.calculateOccupancyPercentage(
+        statistics,
+        accommodationsById,
+        'capacity',
+      ),
+      roomsOccupancyPercentage: this.calculateRoomsOccupancyPercentage(
+        statistics,
+        accommodationsById,
+      ),
       ageRanges: this.aggregateAgeRanges(statistics),
       travelPurposes: this.aggregateTravelPurposes(statistics),
       origins: this.aggregateOrigins(statistics),
     };
+  }
+
+  private calculateOccupancyPercentage(
+    statistics: AccommodationDailyStatistic[],
+    accommodationsById: Map<string, { capacity?: number; totalRooms?: number }>,
+    field: 'capacity',
+  ): number | null {
+    let guests = 0;
+    let available = 0;
+
+    for (const statistic of statistics) {
+      const value = accommodationsById.get(statistic.accommodationId)?.[field];
+      if (!value || value <= 0) continue;
+
+      guests += statistic.totalGuests;
+      available += value;
+    }
+
+    return available ? (guests / available) * 100 : null;
+  }
+
+  private calculateRoomsOccupancyPercentage(
+    statistics: AccommodationDailyStatistic[],
+    accommodationsById: Map<string, { capacity?: number; totalRooms?: number }>,
+  ): number | null {
+    let occupiedRooms = 0;
+    let availableRooms = 0;
+
+    for (const statistic of statistics) {
+      if (statistic.occupiedRooms == null) continue;
+
+      const totalRooms = accommodationsById.get(statistic.accommodationId)
+        ?.totalRooms;
+      if (!totalRooms || totalRooms <= 0) continue;
+
+      occupiedRooms += statistic.occupiedRooms;
+      availableRooms += totalRooms;
+    }
+
+    return availableRooms ? (occupiedRooms / availableRooms) * 100 : null;
   }
 
   private aggregateAgeRanges(statistics: AccommodationDailyStatistic[]) {

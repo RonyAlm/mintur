@@ -61,6 +61,11 @@ export class UpdateAccommodationDailyStatisticDto {
   @Min(0)
   totalGuests!: number;
 
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  occupiedRooms?: number | null;
+
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => AgeRangeDto)

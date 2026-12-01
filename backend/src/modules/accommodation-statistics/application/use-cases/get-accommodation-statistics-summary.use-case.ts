@@ -54,11 +54,57 @@ export class GetAccommodationStatisticsSummaryUseCase {
       to: input.to,
 
       totalGuests: statistics.reduce((acc, stat) => acc + stat.totalGuests, 0),
+      ...(isSystemAdmin
+        ? {
+            capacityOccupancyPercentage: this.calculateOccupancyPercentage(
+              statistics,
+              accommodation.capacity,
+            ),
+            roomsOccupancyPercentage: this.calculateRoomsOccupancyPercentage(
+              statistics,
+              accommodation.totalRooms,
+            ),
+          }
+        : {}),
 
       ageRanges: this.aggregateAgeRanges(statistics),
       travelPurposes: this.aggregateTravelPurposes(statistics),
       origins: this.aggregateOrigins(statistics),
     };
+  }
+
+  private calculateOccupancyPercentage(
+    statistics: AccommodationDailyStatistic[],
+    availablePerRecord: number | undefined,
+  ): number | null {
+    if (!availablePerRecord || availablePerRecord <= 0 || statistics.length === 0)
+      return null;
+
+    const totalGuests = statistics.reduce(
+      (total, statistic) => total + statistic.totalGuests,
+      0,
+    );
+
+    return (totalGuests / (availablePerRecord * statistics.length)) * 100;
+  }
+
+  private calculateRoomsOccupancyPercentage(
+    statistics: AccommodationDailyStatistic[],
+    totalRooms: number | undefined,
+  ): number | null {
+    if (!totalRooms || totalRooms <= 0) return null;
+
+    const recordsWithRooms = statistics.filter(
+      (statistic) => statistic.occupiedRooms != null,
+    );
+    if (recordsWithRooms.length === 0) return null;
+
+    const occupiedRooms = recordsWithRooms.reduce(
+      (total, statistic) => total + (statistic.occupiedRooms ?? 0),
+      0,
+    );
+
+    return (occupiedRooms / (totalRooms * recordsWithRooms.length)) * 100;
   }
 
   private aggregateAgeRanges(statistics: AccommodationDailyStatistic[]) {

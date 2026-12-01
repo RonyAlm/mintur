@@ -10,6 +10,7 @@ describe('GetAccommodationStatisticsSummaryUseCase', () => {
       {
         id: 'stat-1',
         totalGuests: 3,
+        occupiedRooms: 1,
         ageRanges: [{ ageRange: 'AGE_18_30', quantity: 3 }],
         travelPurposes: [],
         origins: [
@@ -22,7 +23,11 @@ describe('GetAccommodationStatisticsSummaryUseCase', () => {
       findByAccommodationId: jest.fn().mockResolvedValue(statistics),
     };
     const accommodationRepository = {
-      findById: jest.fn().mockResolvedValue({ organizationId: 'org-1' }),
+      findById: jest.fn().mockResolvedValue({
+        organizationId: 'org-1',
+        capacity: 5,
+        totalRooms: 2,
+      }),
     };
     const organizationAccessService = {
       isSystemAdmin: jest.fn().mockResolvedValue(true),
@@ -46,6 +51,42 @@ describe('GetAccommodationStatisticsSummaryUseCase', () => {
       { statisticId: 'stat-1', type: 'PROVINCE', name: 'Buenos Aires', quantity: 2 },
       { statisticId: 'stat-1', type: 'COUNTRY', name: 'Buenos Aires', quantity: 1 },
     ]);
+    expect(result.capacityOccupancyPercentage).toBe(60);
+    expect(result.roomsOccupancyPercentage).toBe(50);
+  });
+
+  it('does not expose occupancy to organization members', async () => {
+    const accommodationStatisticRepository = {
+      findByAccommodationId: jest.fn().mockResolvedValue([
+        { id: 'stat-1', totalGuests: 3, ageRanges: [], travelPurposes: [], origins: [] },
+      ]),
+    };
+    const accommodationRepository = {
+      findById: jest.fn().mockResolvedValue({
+        organizationId: 'org-1',
+        capacity: 5,
+        totalRooms: 2,
+      }),
+    };
+    const organizationAccessService = {
+      isSystemAdmin: jest.fn().mockResolvedValue(false),
+      getMembership: jest.fn().mockResolvedValue({ id: 'membership-1' }),
+    };
+    const useCase = new GetAccommodationStatisticsSummaryUseCase(
+      accommodationStatisticRepository as never,
+      accommodationRepository as never,
+      organizationAccessService as never,
+    );
+
+    const result = await useCase.execute({
+      currentUser: { id: 'user-1', roleId: 'member' },
+      accommodationId: 'accommodation-1',
+      from: new Date('2026-10-01'),
+      to: new Date('2026-10-31'),
+    });
+
+    expect(result).not.toHaveProperty('capacityOccupancyPercentage');
+    expect(result).not.toHaveProperty('roomsOccupancyPercentage');
   });
 
   it('preserves locality for province origins and groups by locality', async () => {

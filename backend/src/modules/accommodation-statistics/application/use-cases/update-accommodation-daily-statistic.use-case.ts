@@ -18,6 +18,7 @@ export interface UpdateAccommodationDailyStatisticInput {
   statisticId: string;
 
   totalGuests: number;
+  occupiedRooms?: number | null;
   ageRanges: AccommodationStatisticAgeRange[];
   travelPurposes: AccommodationStatisticTravelPurpose[];
   origins: AccommodationStatisticOrigin[];
@@ -64,6 +65,7 @@ export class UpdateAccommodationDailyStatisticUseCase {
     return this.accommodationStatisticRepository.update({
       ...statistic,
       totalGuests: input.totalGuests,
+      occupiedRooms: input.occupiedRooms ?? null,
       ageRanges: input.ageRanges,
       travelPurposes: input.travelPurposes,
       origins: input.origins,
