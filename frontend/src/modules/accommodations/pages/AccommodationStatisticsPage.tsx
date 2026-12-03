@@ -218,7 +218,7 @@ const AccommodationStatisticsPage = forwardRef<AccommodationStatisticsPageHandle
             ><Skeleton className="h-28" />
             <Skeleton className="h-28" />
           </div> : summary && <>
-            {!recordsOnly && <AccommodationStatisticsReports summary={summary} records={records} />}
+            {!recordsOnly && <AccommodationStatisticsReports summary={summary} records={records} showOccupancy={isSystemRole} />}
             {records.length === 0 &&
               <div className="rounded-xl border border-dashed p-8 text-center">
                 <UsersIcon className="mx-auto size-8 text-muted-foreground" />

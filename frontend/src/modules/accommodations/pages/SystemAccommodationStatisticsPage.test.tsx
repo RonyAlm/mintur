@@ -51,6 +51,8 @@ const globalSummary = {
   totalGuests: 42,
   totalRecords: 7,
   accomodationsCount: 1,
+  capacityOccupancyPercentage: 50,
+  roomsOccupancyPercentage: 75,
   ageRanges: [],
   travelPurposes: [],
   origins: [],

@@ -17,7 +17,8 @@ function originDisplayName(origin: { name: string; locality?: string | null }) {
   return locality ? `${origin.name} — ${locality}` : origin.name
 }
 
-function SummaryCard({ title, value, description, icon }: { title: string; value: string | number; description: string, icon: string }) {
+function SummaryCard({ title, value, description, icon }
+  : { title: string; value: string | number; description: string, icon: string }) {
   let IconCard = Users2Icon
   if (icon) {
     if (icon === "users") {
@@ -32,10 +33,10 @@ function SummaryCard({ title, value, description, icon }: { title: string; value
 
   return <Card>
     <CardHeader className="flex flex-row gap-4 items-center">
-      <div className="p-3 rounded-full bg-green-200/20 dark:bg-green-200/10">
+      <div className="">
         <IconCard className="text-green-600 size-4" />
       </div>
-      <CardTitle className="text-lg font-medium text-muted-foreground">{title}
+      <CardTitle className="text-sm leading-5 font-medium text-muted-foreground">{title}
       </CardTitle>
     </CardHeader>
     <CardContent className="pl-8">
@@ -45,12 +46,19 @@ function SummaryCard({ title, value, description, icon }: { title: string; value
   </Card>
 }
 
+function formatOccupancy(value: number | null | undefined) {
+  if (value == null) return "---"
+
+  return `${value.toLocaleString("es-AR", { maximumFractionDigits: 1 })}%`
+}
+
 interface AccommodationStatisticsReportsProps {
   summary: AccommodationStatisticsSummary | AllAccommodationsStatisticsSummary
   records: AccommodationDailyStatistic[]
+  showOccupancy?: boolean
 }
 
-export default function AccommodationStatisticsReports({ summary, records }: AccommodationStatisticsReportsProps) {
+export default function AccommodationStatisticsReports({ summary, records, showOccupancy = false }: AccommodationStatisticsReportsProps) {
   const isGlobalSummary = "accomodationsCount" in summary
   const chartData = summary.ageRanges.map(({ ageRange, quantity }) => ({ name: ageLabels[ageRange] ?? ageRange, quantity }))
   const purposeChartData = summary.travelPurposes.map(({ purpose, quantity }) => ({ name: purposeLabels[purpose] ?? purpose, quantity }))
@@ -66,50 +74,67 @@ export default function AccommodationStatisticsReports({ summary, records }: Acc
     }))
 
   return <>
-    <section className="grid gap-4 sm:grid-cols-3" aria-label="Resumen">
+    <section className="grid gap-4 sm:grid-cols-4" aria-label="Resumen">
       <SummaryCard title="Huéspedes registrados" icon="users"
         value={summary.totalGuests.toLocaleString("es-AR")}
         description="Total para el período seleccionado" />
-      <SummaryCard title="Registros diarios" icon="calendar"
-        value={(isGlobalSummary ? summary.totalRecords : records.length).toLocaleString("es-AR")}
-        description={isGlobalSummary ? "Registros en el período seleccionado" : "Días con información cargada"} />
-      <SummaryCard title={isGlobalSummary ? "Alojamientos con registros" : "Origen registrado"} icon="globe"
-        value={(isGlobalSummary ? summary.accomodationsCount : summary.origins.length).toLocaleString("es-AR")}
-        description={isGlobalSummary ? "Alojamientos con actividad en el período" : "Procedencias incluidas en el período"} />
+      {!isGlobalSummary &&
+        <SummaryCard title="Registros diarios" icon="calendar"
+          value={records.length.toLocaleString("es-AR")}
+          description="Días con información cargada" />}
+      {!isGlobalSummary && !showOccupancy &&
+        <SummaryCard title="Origen registrado" icon="globe"
+          value={summary.origins.length.toLocaleString("es-AR")}
+          description="Procedencias incluidas en el período" />}
+      {isGlobalSummary &&
+        <SummaryCard
+          title="Alojamientos con registros"
+          icon="globe"
+          value={summary.accomodationsCount.toLocaleString("es-AR")}
+          description="Alojamientos con actividad en el período" />}
+      {showOccupancy && <>
+        <SummaryCard title="Ocupación por capacidad" icon="users"
+          value={formatOccupancy(summary.capacityOccupancyPercentage)}
+          description="Promedio del período según plazas disponibles" />
+        <SummaryCard title="Ocupación por habitaciones" icon="globe"
+          value={formatOccupancy(summary.roomsOccupancyPercentage)}
+          description="Promedio del período según habitaciones disponibles" />
+      </>}
     </section>
-    {!isGlobalSummary && <Card>
-      <CardHeader className="flex flex-row gap-4 items-center mb-4">
-        <div className="p-3 rounded-full bg-green-200/20 dark:bg-green-200/10">
-          <ChartArea className="text-green-600 size-4" />
-        </div>
-        <div>
-          <CardTitle>Evolución diaria de huéspedes</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Huéspedes registrados por día en el período seleccionado.</p>
-        </div>
-      </CardHeader>
-      <CardContent>
-        {guestTrendData.length ?
-          <ChartContainer
-            config={{ guests: { label: "Huéspedes", color: "#15ee39" } }}
-            className="h-72 w-full" role="img" aria-label="Huéspedes registrados por día">
-            <AreaChart accessibilityLayer
-              data={guestTrendData}
-              margin={{ left: 4, right: 12, top: 8 }}>
-              <CartesianGrid vertical={false} />
-              <XAxis dataKey="date" tickLine={false}
-                axisLine={false} tickMargin={8} />
-              <YAxis allowDecimals={false} tickLine={false}
-                axisLine={false} />
-              <Tooltip content={<ChartTooltipContent nameKey="guests" />} />
-              <Area type="monotone" dataKey="guests" stroke="#15ee39"
-                strokeWidth={2} fill="#15ee39" fillOpacity={0.18}
-                activeDot={{ r: 4 }} />
-            </AreaChart>
-          </ChartContainer>
-          : <p className="py-12 text-center text-sm text-muted-foreground">Sin registros diarios para mostrar en este período.</p>}
-      </CardContent>
-    </Card>}
+    {!isGlobalSummary &&
+      <Card>
+        <CardHeader className="flex flex-row gap-4 items-center mb-4">
+          <div className="p-3 rounded-full bg-green-200/20 dark:bg-green-200/10">
+            <ChartArea className="text-green-600 size-4" />
+          </div>
+          <div>
+            <CardTitle>Evolución diaria de huéspedes</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Huéspedes registrados por día en el período seleccionado.</p>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {guestTrendData.length ?
+            <ChartContainer
+              config={{ guests: { label: "Huéspedes", color: "#15ee39" } }}
+              className="h-72 w-full" role="img" aria-label="Huéspedes registrados por día">
+              <AreaChart accessibilityLayer
+                data={guestTrendData}
+                margin={{ left: 4, right: 12, top: 8 }}>
+                <CartesianGrid vertical={false} />
+                <XAxis dataKey="date" tickLine={false}
+                  axisLine={false} tickMargin={8} />
+                <YAxis allowDecimals={false} tickLine={false}
+                  axisLine={false} />
+                <Tooltip content={<ChartTooltipContent nameKey="guests" />} />
+                <Area type="monotone" dataKey="guests" stroke="#15ee39"
+                  strokeWidth={2} fill="#15ee39" fillOpacity={0.18}
+                  activeDot={{ r: 4 }} />
+              </AreaChart>
+            </ChartContainer>
+            : <p className="py-12 text-center text-sm text-muted-foreground">Sin registros diarios para mostrar en este período.</p>}
+        </CardContent>
+      </Card>}
     <section className="grid gap-5 lg:grid-cols-2">
       <Card>
         <CardHeader className="flex flex-row gap-4 items-center mb-4">

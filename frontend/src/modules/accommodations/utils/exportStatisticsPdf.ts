@@ -367,6 +367,23 @@ export function exportAccommodationStatisticsToPdf(
   )
   cursorY += 12
 
+  // ── Ocupación ────────────────────────────────────────────────────────────
+  const occupancyData = [
+    { label: "Ocupación por capacidad", value: summary.capacityOccupancyPercentage },
+    { label: "Ocupación por habitaciones", value: summary.roomsOccupancyPercentage },
+  ].filter((item): item is { label: string; value: number } => item.value != null)
+
+  if (occupancyData.length) {
+    addSectionTitle("Ocupación")
+    drawTable(
+      ["Métrica", "Porcentaje"],
+      occupancyData.map((d) => [
+        d.label,
+        `${d.value.toLocaleString("es-AR", { maximumFractionDigits: 1 })}%`,
+      ]),
+    )
+  }
+
   // ── Evolución diaria de huéspedes ────────────────────────────────────────
   // El resumen global no expone registros diarios por alojamiento, así que la
   // sección se omite en lugar de imprimir una nota vacía.

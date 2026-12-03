@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { accommodationStatisticsApi } from "../api/accommodation-statistics.api"
+import { accommodationsApi } from "../api/accommodations.api"
 import { georefApi } from "../api/georef.api"
 import AccommodationDailyStatisticForm from "./AccommodationDailyStatisticForm"
 
@@ -9,6 +10,13 @@ vi.mock("../api/accommodation-statistics.api", () => ({
   accommodationStatisticsApi: {
     createDailyStatistic: vi.fn(),
     updateDailyStatistic: vi.fn(),
+    listMemberAccommodations: vi.fn(),
+  },
+}))
+
+vi.mock("../api/accommodations.api", () => ({
+  accommodationsApi: {
+    getById: vi.fn(),
   },
 }))
 
@@ -20,8 +28,8 @@ vi.mock("../api/georef.api", () => ({
   },
 }))
 
-async function switchTab(user: ReturnType<typeof userEvent.setup>, name: string) {
-  await user.click(screen.getByRole("tab", { name }))
+async function goNext(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: "Siguiente" }))
 }
 
 async function pickProvince(user: ReturnType<typeof userEvent.setup>, index: number, province: string) {
@@ -34,6 +42,22 @@ async function pickLocality(user: ReturnType<typeof userEvent.setup>, index: num
   await user.click(await screen.findByRole("option", { name: locality }))
 }
 
+// Completa los pasos de "Rangos de edad" y "Motivos de viaje" para llegar al
+// paso de "Procedencias", distribuyendo todos los huéspedes en una sola opción.
+async function advanceToOrigin(user: ReturnType<typeof userEvent.setup>, guestCount: number) {
+  fireEvent.change(screen.getByLabelText("Total de huéspedes"), { target: { value: String(guestCount) } })
+  fireEvent.change(screen.getByLabelText("18 a 30 años"), { target: { value: String(guestCount) } })
+  await goNext(user)
+  fireEvent.change(screen.getByLabelText("Motivo Turismo"), { target: { value: String(guestCount) } })
+  await goNext(user)
+}
+
+function futureDateInput(daysAhead = 1) {
+  const date = new Date()
+  date.setDate(date.getDate() + daysAhead)
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
+}
+
 describe("AccommodationDailyStatisticForm", () => {
   const onCreated = vi.fn()
 
@@ -41,6 +65,10 @@ describe("AccommodationDailyStatisticForm", () => {
     vi.clearAllMocks()
     vi.mocked(accommodationStatisticsApi.createDailyStatistic).mockResolvedValue({} as never)
     vi.mocked(accommodationStatisticsApi.updateDailyStatistic).mockResolvedValue({} as never)
+    vi.mocked(accommodationStatisticsApi.listMemberAccommodations).mockResolvedValue([
+      { id: "accommodation-1", capacity: 10, totalRooms: 5, organization: { name: "Alojamiento Formosa" } },
+    ] as never)
+    vi.mocked(accommodationsApi.getById).mockResolvedValue({ capacity: 10, totalRooms: 5, organization: { name: "Alojamiento Formosa" } } as never)
   })
 
   afterEach(cleanup)
@@ -57,12 +85,13 @@ describe("AccommodationDailyStatisticForm", () => {
     expect(screen.getByLabelText("61 años o más")).toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText("Total de huéspedes"), { target: { value: "2" } })
+    fireEvent.change(screen.getByLabelText("Habitaciones ocupadas"), { target: { value: "1" } })
     fireEvent.change(screen.getByLabelText("18 a 30 años"), { target: { value: "2" } })
 
-    await switchTab(user, "Motivos de viaje")
+    await goNext(user)
     fireEvent.change(screen.getByLabelText("Motivo Turismo"), { target: { value: "2" } })
 
-    await switchTab(user, "Procedencias")
+    await goNext(user)
     await pickProvince(user, 1, "Formosa")
     fireEvent.change(screen.getByLabelText("Huéspedes de procedencia 1"), { target: { value: "2" } })
 
@@ -72,6 +101,7 @@ describe("AccommodationDailyStatisticForm", () => {
       accommodationId: "accommodation-1",
       date: expect.any(String),
       totalGuests: 2,
+      occupiedRooms: 1,
       ageRanges: [{ ageRange: "AGE_18_30", quantity: 2 }],
       travelPurposes: [{ purpose: "TOURISM", quantity: 2 }],
       origins: [{ type: "PROVINCE", name: "Formosa", quantity: 2 }],
@@ -79,18 +109,130 @@ describe("AccommodationDailyStatisticForm", () => {
     expect(onCreated).toHaveBeenCalledOnce()
   })
 
-  it("rejects totals that do not match a breakdown before calling the API", async () => {
+  it("submits null occupiedRooms when left empty", async () => {
+    const user = userEvent.setup()
+    render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
+
+    fireEvent.change(screen.getByLabelText("Total de huéspedes"), { target: { value: "2" } })
+    await advanceToOrigin(user, 2)
+    await pickProvince(user, 1, "Formosa")
+    fireEvent.change(screen.getByLabelText("Huéspedes de procedencia 1"), { target: { value: "2" } })
+
+    fireEvent.click(screen.getByRole("button", { name: "Guardar estadística" }))
+
+    await waitFor(() => expect(accommodationStatisticsApi.createDailyStatistic).toHaveBeenCalledWith(expect.objectContaining({
+      occupiedRooms: null,
+    })))
+  })
+
+  it("shows the accommodation capacity and total rooms as guides", async () => {
+    render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
+
+    expect(await screen.findByText("Capacidad del alojamiento: 10")).toBeInTheDocument()
+    expect(screen.getByText("Total de habitaciones: 5")).toBeInTheDocument()
+  })
+
+  it("shows the organization name next to the date field", async () => {
+    render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
+
+    expect(await screen.findByText("Alojamiento Formosa")).toBeInTheDocument()
+  })
+
+  it("shows a live warning when guests exceed capacity, before submitting", async () => {
+    render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
+    await screen.findByText("Capacidad del alojamiento: 10")
+
+    fireEvent.change(screen.getByLabelText("Total de huéspedes"), { target: { value: "11" } })
+
+    expect(await screen.findByText("Supera la capacidad del alojamiento (10)")).toBeInTheDocument()
+    expect(screen.queryByText("Capacidad del alojamiento: 10")).not.toBeInTheDocument()
+  })
+
+  it("shows a live warning when occupied rooms exceed the total, before submitting", async () => {
+    render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
+    await screen.findByText("Total de habitaciones: 5")
+
+    fireEvent.change(screen.getByLabelText("Habitaciones ocupadas"), { target: { value: "6" } })
+
+    expect(await screen.findByText("Supera el total de habitaciones (5)")).toBeInTheDocument()
+    expect(screen.queryByText("Total de habitaciones: 5")).not.toBeInTheDocument()
+  })
+
+  it("falls back to getById when the member endpoint does not include the accommodation", async () => {
+    vi.mocked(accommodationStatisticsApi.listMemberAccommodations).mockResolvedValue([] as never)
+
+    render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
+
+    expect(await screen.findByText("Capacidad del alojamiento: 10")).toBeInTheDocument()
+    expect(accommodationsApi.getById).toHaveBeenCalledWith("accommodation-1")
+  })
+
+  it("disables Siguiente until the age ranges match the guest total", async () => {
+    render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
+
+    fireEvent.change(screen.getByLabelText("Total de huéspedes"), { target: { value: "2" } })
+    expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled()
+
+    fireEvent.change(screen.getByLabelText("18 a 30 años"), { target: { value: "2" } })
+    expect(screen.getByRole("button", { name: "Siguiente" })).toBeEnabled()
+  })
+
+  it("disables Siguiente until the travel purposes match the guest total", async () => {
     const user = userEvent.setup()
     render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
 
     fireEvent.change(screen.getByLabelText("Total de huéspedes"), { target: { value: "2" } })
     fireEvent.change(screen.getByLabelText("18 a 30 años"), { target: { value: "2" } })
-    await switchTab(user, "Motivos de viaje")
-    fireEvent.change(screen.getByLabelText("Motivo Turismo"), { target: { value: "1" } })
+    await goNext(user)
+
+    expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled()
+    fireEvent.change(screen.getByLabelText("Motivo Turismo"), { target: { value: "2" } })
+    expect(screen.getByRole("button", { name: "Siguiente" })).toBeEnabled()
+  })
+
+  it("rejects guests exceeding the accommodation capacity", async () => {
+    const user = userEvent.setup()
+    render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
+    await screen.findByText("Capacidad del alojamiento: 10")
+
+    fireEvent.change(screen.getByLabelText("Total de huéspedes"), { target: { value: "11" } })
+    await advanceToOrigin(user, 11)
+    await pickProvince(user, 1, "Formosa")
+    fireEvent.change(screen.getByLabelText("Huéspedes de procedencia 1"), { target: { value: "11" } })
     fireEvent.click(screen.getByRole("button", { name: "Guardar estadística" }))
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("La suma de motivos de viaje debe coincidir")
+    expect(await screen.findByRole("alert")).toHaveTextContent("supera la capacidad del alojamiento (10)")
     expect(accommodationStatisticsApi.createDailyStatistic).not.toHaveBeenCalled()
+  })
+
+  it("rejects occupied rooms exceeding the accommodation total rooms", async () => {
+    const user = userEvent.setup()
+    render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
+    await screen.findByText("Total de habitaciones: 5")
+
+    fireEvent.change(screen.getByLabelText("Total de huéspedes"), { target: { value: "2" } })
+    fireEvent.change(screen.getByLabelText("Habitaciones ocupadas"), { target: { value: "6" } })
+    await advanceToOrigin(user, 2)
+    await pickProvince(user, 1, "Formosa")
+    fireEvent.change(screen.getByLabelText("Huéspedes de procedencia 1"), { target: { value: "2" } })
+    fireEvent.click(screen.getByRole("button", { name: "Guardar estadística" }))
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("superan el total de habitaciones (5)")
+    expect(accommodationStatisticsApi.createDailyStatistic).not.toHaveBeenCalled()
+  })
+
+  it("disables the save button until the origins match the guest total", async () => {
+    const user = userEvent.setup()
+    render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
+
+    fireEvent.change(screen.getByLabelText("Total de huéspedes"), { target: { value: "2" } })
+    await advanceToOrigin(user, 2)
+    await pickProvince(user, 1, "Formosa")
+
+    expect(screen.getByRole("button", { name: "Guardar estadística" })).toBeDisabled()
+
+    fireEvent.change(screen.getByLabelText("Huéspedes de procedencia 1"), { target: { value: "2" } })
+    expect(screen.getByRole("button", { name: "Guardar estadística" })).toBeEnabled()
   })
 
   it("updates an existing record without changing its date or accommodation", async () => {
@@ -112,9 +254,9 @@ describe("AccommodationDailyStatisticForm", () => {
 
     fireEvent.change(screen.getByLabelText("Total de huéspedes"), { target: { value: "3" } })
     fireEvent.change(screen.getByLabelText("18 a 30 años"), { target: { value: "3" } })
-    await switchTab(user, "Motivos de viaje")
+    await goNext(user)
     fireEvent.change(screen.getByLabelText("Motivo Turismo"), { target: { value: "3" } })
-    await switchTab(user, "Procedencias")
+    await goNext(user)
     fireEvent.change(screen.getByLabelText("Huéspedes de procedencia 1"), { target: { value: "3" } })
     fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }))
 
@@ -138,11 +280,30 @@ describe("AccommodationDailyStatisticForm", () => {
     expect(screen.getByLabelText("Fecha de la estadística")).toHaveValue("2026-11-15")
   })
 
+  it("shows a live warning when the date is in the future", async () => {
+    render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
+
+    fireEvent.change(screen.getByLabelText("Fecha de la estadística"), { target: { value: futureDateInput() } })
+
+    expect(await screen.findByText("La fecha no puede ser posterior a hoy")).toBeInTheDocument()
+  })
+
+  it("blocks submitting a future date", async () => {
+    render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
+
+    fireEvent.change(screen.getByLabelText("Fecha de la estadística"), { target: { value: futureDateInput() } })
+    fireEvent.change(screen.getByLabelText("Total de huéspedes"), { target: { value: "1" } })
+    fireEvent.submit(screen.getByLabelText("Fecha de la estadística").closest("form")!)
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("La fecha no puede ser posterior a hoy")
+    expect(accommodationStatisticsApi.createDailyStatistic).not.toHaveBeenCalled()
+  })
+
   it("filters provinces from Georef and selects one", async () => {
     const user = userEvent.setup()
     render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
 
-    await switchTab(user, "Procedencias")
+    await advanceToOrigin(user, 2)
     const nameInput = screen.getByRole("combobox", { name: "Nombre de procedencia 1" })
 
     // Al abrir muestra todas las provincias cargadas desde Georef.
@@ -164,10 +325,7 @@ describe("AccommodationDailyStatisticForm", () => {
     render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
 
     fireEvent.change(screen.getByLabelText("Total de huéspedes"), { target: { value: "1" } })
-    fireEvent.change(screen.getByLabelText("18 a 30 años"), { target: { value: "1" } })
-    await switchTab(user, "Motivos de viaje")
-    fireEvent.change(screen.getByLabelText("Motivo Turismo"), { target: { value: "1" } })
-    await switchTab(user, "Procedencias")
+    await advanceToOrigin(user, 1)
     await pickProvince(user, 1, "Formosa")
     await pickLocality(user, 1, "Clorinda")
     await pickProvince(user, 1, "Corrientes")
@@ -186,10 +344,8 @@ describe("AccommodationDailyStatisticForm", () => {
     const user = userEvent.setup()
     render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
 
-    expect(screen.queryByText(/huéspedes asignados/)).not.toBeInTheDocument()
-
     fireEvent.change(screen.getByLabelText("Total de huéspedes"), { target: { value: "5" } })
-    await switchTab(user, "Procedencias")
+    await advanceToOrigin(user, 5)
     fireEvent.change(screen.getByLabelText("Huéspedes de procedencia 1"), { target: { value: "3" } })
 
     expect(screen.getByText("3 de 5 huéspedes asignados")).toBeInTheDocument()
@@ -203,11 +359,13 @@ describe("AccommodationDailyStatisticForm", () => {
     fireEvent.change(screen.getByLabelText("18 a 30 años"), { target: { value: "6" } })
     expect(screen.getByText("6 de 10 huéspedes asignados")).toBeInTheDocument()
 
-    await switchTab(user, "Motivos de viaje")
+    fireEvent.change(screen.getByLabelText("18 a 30 años"), { target: { value: "10" } })
+    await goNext(user)
     fireEvent.change(screen.getByLabelText("Motivo Turismo"), { target: { value: "4" } })
     expect(screen.getByText("4 de 10 huéspedes asignados")).toBeInTheDocument()
 
-    await switchTab(user, "Procedencias")
+    fireEvent.change(screen.getByLabelText("Motivo Turismo"), { target: { value: "10" } })
+    await goNext(user)
     expect(screen.getByText("0 de 10 huéspedes asignados")).toBeInTheDocument()
   })
 
@@ -215,7 +373,7 @@ describe("AccommodationDailyStatisticForm", () => {
     const user = userEvent.setup()
     render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
 
-    await switchTab(user, "Procedencias")
+    await advanceToOrigin(user, 2)
     expect(screen.getAllByLabelText(/Nombre de procedencia/)).toHaveLength(1)
 
     fireEvent.click(screen.getByRole("button", { name: "Agregar procedencia" }))
@@ -230,10 +388,7 @@ describe("AccommodationDailyStatisticForm", () => {
     render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
 
     fireEvent.change(screen.getByLabelText("Total de huéspedes"), { target: { value: "4" } })
-    fireEvent.change(screen.getByLabelText("18 a 30 años"), { target: { value: "4" } })
-    await switchTab(user, "Motivos de viaje")
-    fireEvent.change(screen.getByLabelText("Motivo Turismo"), { target: { value: "4" } })
-    await switchTab(user, "Procedencias")
+    await advanceToOrigin(user, 4)
 
     await pickProvince(user, 1, "Formosa")
     fireEvent.change(screen.getByLabelText("Huéspedes de procedencia 1"), { target: { value: "2" } })
@@ -251,5 +406,19 @@ describe("AccommodationDailyStatisticForm", () => {
     expect(warning).toHaveTextContent("Revisá las procedencias")
     expect(warning).toHaveClass("border-amber-500/20", "bg-amber-500/5")
     expect(accommodationStatisticsApi.createDailyStatistic).not.toHaveBeenCalled()
+  })
+
+  it("shows the Cancelar button and navigates back with Anterior", async () => {
+    const user = userEvent.setup()
+    render(<AccommodationDailyStatisticForm accommodationId="accommodation-1" onCreated={onCreated} onCancel={vi.fn()} />)
+
+    fireEvent.change(screen.getByLabelText("Total de huéspedes"), { target: { value: "2" } })
+    fireEvent.change(screen.getByLabelText("18 a 30 años"), { target: { value: "2" } })
+    await goNext(user)
+
+    expect(screen.getByRole("button", { name: "Anterior" })).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Anterior" }))
+
+    expect(screen.getByLabelText("18 a 30 años")).toBeInTheDocument()
   })
 })

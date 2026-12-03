@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 import { accommodationStatisticsApi } from "../api/accommodation-statistics.api"
+import { accommodationsApi } from "../api/accommodations.api"
 import type {
   AccommodationAgeRange,
   AccommodationOriginType,
@@ -13,12 +14,22 @@ import type {
   CreateAccommodationDailyStatisticRequest,
   UpdateAccommodationDailyStatisticRequest,
 } from "../types/accommodation-statistics.types"
-import { BriefcaseIcon, Clock, InfoIcon, MapPin, Plus, Trash2, UsersIcon } from "lucide-react"
+import {
+  ArrowLeft,
+  ArrowRight,
+  BriefcaseIcon,
+  Check,
+  Clock,
+  InfoIcon,
+  MapPin,
+  Plus,
+  Trash2,
+  UsersIcon
+} from "lucide-react"
 import { ProvinceAutocomplete } from "./statistics/ProvinceAutocomplete"
 import { LocalityAutocomplete } from "./statistics/LocalityAutocomplete"
 import { useProvinceNames } from "../hooks/useProvinceNames"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 
 const ageOptions: { value: AccommodationAgeRange; label: string }[] = [
   { value: "AGE_0_12", label: "Hasta 12 años" },
@@ -95,6 +106,7 @@ export default function AccommodationDailyStatisticForm({
 }: AccommodationDailyStatisticFormProps) {
   const [date, setDate] = useState(() => initialRecord?.date.slice(0, 10) ?? initialDate ?? todayAsDateInput())
   const [totalGuests, setTotalGuests] = useState(() => String(initialRecord?.totalGuests ?? ""))
+  const [occupiedRooms, setOccupiedRooms] = useState(() => initialRecord?.occupiedRooms != null ? String(initialRecord.occupiedRooms) : "")
   const [ageQuantities, setAgeQuantities] = useState<Record<AccommodationAgeRange, string>>(
     () => Object.fromEntries(ageOptions.map(({ value }) => [
       value,
@@ -113,6 +125,38 @@ export default function AccommodationDailyStatisticForm({
   const [error, setError] = useState<string | null>(null)
   const [warning, setWarning] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [step, setStep] = useState(0)
+  const [accommodation, setAccommodation] = useState<{ capacity: number | null; totalRooms: number | null; organizationName: string | null } | null>(null)
+
+  useEffect(() => {
+    let active = true
+
+    async function loadAccommodation() {
+      // Los miembros solo tienen `accommodation-statistics:*`, no `accommodations:read`,
+      // por lo que `GET /accommodations/:id` les devolvería 403. Usamos el endpoint de
+      // miembros y, si no aparece (usuario de sistema), caemos a getById.
+      try {
+        const memberAccommodations = await accommodationStatisticsApi.listMemberAccommodations()
+        const match = memberAccommodations.find(({ id }) => id === accommodationId)
+        if (match) {
+          if (active) setAccommodation({ capacity: match.capacity, totalRooms: match.totalRooms, organizationName: match.organization.name })
+          return
+        }
+      } catch {
+        // sigue al fallback
+      }
+
+      try {
+        const result = await accommodationsApi.getById(accommodationId)
+        if (active) setAccommodation({ capacity: result.capacity, totalRooms: result.totalRooms, organizationName: result.organization.name })
+      } catch {
+        if (active) setAccommodation(null)
+      }
+    }
+
+    void loadAccommodation()
+    return () => { active = false }
+  }, [accommodationId])
 
   const { provinces, provinceNames, loading: provincesLoading, error: provincesError } = useProvinceNames()
 
@@ -123,6 +167,57 @@ export default function AccommodationDailyStatisticForm({
   const originsComplete = guestsNumber > 0 && originsSubtotal === guestsNumber
   const ageComplete = guestsNumber > 0 && ageSubtotal === guestsNumber
   const purposeComplete = guestsNumber > 0 && purposeSubtotal === guestsNumber
+
+  const occupiedRoomsNumber = occupiedRooms.trim() === "" ? null : Number(occupiedRooms)
+  const guestsOverCapacity = Boolean(
+    accommodation?.capacity && accommodation.capacity > 0 && guestsNumber > accommodation.capacity,
+  )
+  const roomsOverTotal = Boolean(
+    accommodation?.totalRooms && accommodation.totalRooms > 0
+    && occupiedRoomsNumber != null && occupiedRoomsNumber > accommodation.totalRooms,
+  )
+  const dateIsFuture = Boolean(date) && date > todayAsDateInput()
+
+  const steps = [
+    { key: "age", label: "Rangos de edad" },
+    { key: "purpose", label: "Motivos de viaje" },
+    { key: "origin", label: "Procedencias" },
+  ] as const
+  const isLastStep = step === steps.length - 1
+
+  // Cada paso queda completo cuando la suma de su desglose coincide con el total
+  // de huéspedes cargado. El total vacío (0) se trata como incompleto para forzar
+  // que se complete el formulario antes de avanzar.
+  const stepComplete = (index: number) => {
+    if (guestsNumber <= 0) return false
+    if (index === 0) return ageSubtotal === guestsNumber
+    if (index === 1) return purposeSubtotal === guestsNumber
+    return originsSubtotal === guestsNumber
+  }
+
+  // Porcentaje de avance de cada paso (0-100) según cuánto se acercó la suma del
+  // desglose al total de huéspedes.
+  const stepProgress = (index: number) => {
+    if (guestsNumber <= 0) return 0
+    if (index === 0) return Math.min(100, Math.round((ageSubtotal / guestsNumber) * 100))
+    if (index === 1) return Math.min(100, Math.round((purposeSubtotal / guestsNumber) * 100))
+    return Math.min(100, Math.round((originsSubtotal / guestsNumber) * 100))
+  }
+
+  function goNext(event?: { preventDefault: () => void }) {
+    event?.preventDefault()
+    setError(null)
+    setWarning(null)
+    if (!stepComplete(step)) return
+    setStep((current) => Math.min(current + 1, steps.length - 1))
+  }
+
+  function goBack(event?: { preventDefault: () => void }) {
+    event?.preventDefault()
+    setError(null)
+    setWarning(null)
+    setStep((current) => Math.max(current - 1, 0))
+  }
 
   function updateOrigin(id: number, patch: Partial<OriginDraft>) {
     setOrigins((rows) => rows.map((item) => (item.id === id ? { ...item, ...patch } : item)))
@@ -145,6 +240,21 @@ export default function AccommodationDailyStatisticForm({
     setWarning(null)
 
     const guestCount = Number(totalGuests)
+    const occupiedRoomsCount = occupiedRooms.trim() === "" ? null : Number(occupiedRooms)
+
+    if (dateIsFuture) {
+      setError("La fecha no puede ser posterior a hoy.")
+      return
+    }
+    if (guestsOverCapacity) {
+      setError(`El total de huéspedes (${guestCount}) supera la capacidad del alojamiento (${accommodation?.capacity}).`)
+      return
+    }
+    if (roomsOverTotal) {
+      setError(`Las habitaciones ocupadas (${occupiedRoomsCount}) superan el total de habitaciones (${accommodation?.totalRooms}).`)
+      return
+    }
+
     const ageRanges = ageOptions
       .map(({ value }) => ({ ageRange: value, quantity: Number(ageQuantities[value] || 0) }))
       .filter(({ quantity }) => quantity > 0)
@@ -187,6 +297,7 @@ export default function AccommodationDailyStatisticForm({
 
     const payload: UpdateAccommodationDailyStatisticRequest = {
       totalGuests: guestCount,
+      occupiedRooms: occupiedRoomsCount,
       ageRanges,
       travelPurposes,
       origins: submittedOrigins,
@@ -215,153 +326,240 @@ export default function AccommodationDailyStatisticForm({
 
   return (
     <div className="px-6">
-        <form className="space-y-6" onSubmit={(event) => void submit(event)}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="grid gap-2 text-sm font-medium">Fecha del registro *
-              <Input aria-label="Fecha de la estadística" type="date"
-               required value={date} disabled={Boolean(initialRecord)}
-                onChange={(event) => setDate(event.target.value)} />
-            </label>
-            <label className="grid gap-2 text-sm font-medium">Total de huéspedes *
-              <Input aria-label="Total de huéspedes" type="number" min="0" step="1"
-               required value={totalGuests} onChange={(event) => setTotalGuests(event.target.value)} />
-            </label>
+      <form className="space-y-6" onSubmit={(event) => void submit(event)}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="grid gap-2 text-sm font-medium">Alojamiento:
+            <span className="text-sm font-normal text-muted-foreground">
+              {accommodation?.organizationName ?? "Cargando…"}
+            </span>
+          </label>
+          <label className="grid gap-2 text-sm font-medium">Fecha del registro *
+            <Input aria-label="Fecha de la estadística" type="date" max={todayAsDateInput()}
+              required value={date} disabled={Boolean(initialRecord)}
+              onChange={(event) => setDate(event.target.value)}
+              className={cn(dateIsFuture && "border-red-500 focus-visible:ring-red-500/30")} />
+            {dateIsFuture
+              ? <span className="text-xs font-normal text-red-600 dark:text-red-400">La fecha no puede ser posterior a hoy</span>
+              : null}
+          </label>
+          <label className="grid gap-2 text-sm font-medium">Total de huéspedes *
+            <Input aria-label="Total de huéspedes" type="number" min="0" step="1"
+              required value={totalGuests} onChange={(event) => setTotalGuests(event.target.value)}
+              className={cn(guestsOverCapacity && "border-red-500 focus-visible:ring-red-500/30")} />
+            {accommodation?.capacity
+              ? <span className={cn("text-xs font-normal", guestsOverCapacity ? "text-red-600 dark:text-red-400" : "text-muted-foreground")}>
+                {guestsOverCapacity
+                  ? `Supera la capacidad del alojamiento (${accommodation.capacity})`
+                  : `Capacidad del alojamiento: ${accommodation.capacity}`}
+              </span>
+              : null}
+          </label>
+          <label className="grid gap-2 text-sm font-medium">Habitaciones ocupadas
+            <Input aria-label="Habitaciones ocupadas" type="number" min="0" step="1"
+              value={occupiedRooms} onChange={(event) => setOccupiedRooms(event.target.value)}
+              className={cn(roomsOverTotal && "border-red-500 focus-visible:ring-red-500/30")} />
+            {accommodation?.totalRooms
+              ? <span className={cn("text-xs font-normal", roomsOverTotal ? "text-red-600 dark:text-red-400" : "text-muted-foreground")}>
+                {roomsOverTotal
+                  ? `Supera el total de habitaciones (${accommodation.totalRooms})`
+                  : `Total de habitaciones: ${accommodation.totalRooms}`}
+              </span>
+              : null}
+          </label>
+        </div>
+
+        <div className="space-y-4">
+          <div className="rounded-2xl border bg-card p-4">
+            <ol className="grid grid-cols-3 gap-3" aria-label="Pasos de la carga">
+              {steps.map((stepInfo, index) => {
+                const isActive = index === step
+                const isDone = index < step
+                const clickable = index <= step
+                const progress = stepProgress(index)
+                return (
+                  <li key={stepInfo.key} className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      aria-current={isActive ? "step" : undefined}
+                      disabled={!clickable}
+                      onClick={() => { setError(null); setWarning(null); setStep(index) }}
+                      className={cn(
+                        "flex items-center gap-2 text-left text-sm font-medium transition-colors",
+                        isActive
+                          ? "text-foreground"
+                          : isDone
+                            ? "text-green-700 dark:text-green-300"
+                            : "text-muted-foreground",
+                        clickable ? "cursor-pointer" : "cursor-not-allowed",
+                      )}>
+                      <span className={cn(
+                        "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors",
+                        isActive
+                          ? "bg-green-600 text-white"
+                          : isDone
+                            ? "bg-green-600 text-white"
+                            : "bg-muted text-muted-foreground",
+                      )}>
+                        {isDone ? <Check className="size-3.5" /> : index + 1}
+                      </span>
+                      <span className="truncate">{stepInfo.label}</span>
+                    </button>
+                    <div
+                      role="progressbar"
+                      aria-label={`Progreso de ${stepInfo.label}`}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={progress}
+                      className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className={cn(
+                          "h-full rounded-full transition-all duration-300",
+                          isDone || isActive ? "bg-green-600" : "bg-green-600/40",
+                        )}
+                        style={{ width: `${progress}%` }} />
+                    </div>
+                  </li>
+                )
+              })}
+            </ol>
           </div>
 
-          <Tabs defaultValue="age" className="w-full">
-            <TabsList className="w-full flex py-6 px-2 rounded-sm ">
-              <TabsTrigger 
-                 className="p-4 rounded-sm cursor-pointer"
-                 aria-label="Rangos de edad"
-                 value="age">Rangos de edad
-              </TabsTrigger>
-              <TabsTrigger 
-                 className="p-4 rounded-sm cursor-pointer"
-                 aria-label="Motivos de viaje" 
-                 value="purpose">Motivos de viaje
-              </TabsTrigger>
-              <TabsTrigger 
-                 className="p-4 rounded-sm cursor-pointer"
-                 aria-label="Procedencias" 
-                 value="origin">Procedencias
-              </TabsTrigger>
-            </TabsList>
-            <TabsContent value="age">
-              <Card className="py-4 rounded-2xl">
-                <CardHeader className="flex flex-row items-start gap-4">
-                  <div className="p-3 bg-muted rounded-full">
-                    <UsersIcon className=" text-green-600" />
-                  </div>
-                  <div className="min-w-0">
-                    <CardTitle className="font-semibold">Rangos de edad</CardTitle>
-                    <p className="text-sm text-muted-foreground">Distribución de huéspedes por rango de edad</p>
-                  </div>
-                  <GuestSubtotalBadge assigned={ageSubtotal} total={guestsNumber} complete={ageComplete} />
-                </CardHeader>
-                <CardContent>
-                  <div className="flex flex-wrap gap-2 px-2 pb-4">
-                    {ageOptions.map(({ value, label }) => 
+          {step === 0 && (
+            <Card className="py-4 rounded-2xl">
+              <CardHeader className="flex flex-row items-start gap-4">
+                <div className="p-3 bg-muted rounded-full">
+                  <UsersIcon className=" text-green-600" />
+                </div>
+                <div className="min-w-0">
+                  <CardTitle className="font-semibold">Rangos de edad</CardTitle>
+                  <p className="text-sm text-muted-foreground">Distribución de huéspedes por rango de edad</p>
+                </div>
+                <GuestSubtotalBadge assigned={ageSubtotal} total={guestsNumber} complete={ageComplete} />
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-wrap gap-2 px-2 pb-4">
+                  {ageOptions.map(({ value, label }) =>
                     <label key={value} className="grid gap-1 text-sm">{label}
-                    <Input aria-label={label} type="number" min="0" step="1" 
-                    value={ageQuantities[value]} onChange={(event) => setAgeQuantities({ ...ageQuantities, [value]: event.target.value })} />
+                      <Input aria-label={label} type="number" min="0" step="1"
+                        value={ageQuantities[value]} onChange={(event) => setAgeQuantities({ ...ageQuantities, [value]: event.target.value })} />
                     </label>)}
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="purpose">
-              <Card className="py-4 rounded-2xl">
-                <CardHeader className="flex flex-row items-start gap-4">
-                  <div className="p-3 bg-muted rounded-full">
-                    <BriefcaseIcon className="text-green-600" />
-                  </div>
-                  <div className="min-w-0">
-                    <CardTitle className="font-semibold">Motivos de viaje</CardTitle>
-                    <p className="text-sm text-muted-foreground">Cantidad de huéspedes según el motivo.</p>
-                  </div>
-                  <GuestSubtotalBadge assigned={purposeSubtotal} total={guestsNumber} complete={purposeComplete} />
-                </CardHeader>
-                <CardContent>
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    {purposeOptions.map(({ value, label }) => <label key={value} className="grid gap-1 text-sm">{label}<Input aria-label={`Motivo ${label}`} type="number" min="0" step="1" value={purposeQuantities[value]} onChange={(event) => setPurposeQuantities({ ...purposeQuantities, [value]: event.target.value })} /></label>)}
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-           
-            <TabsContent value="origin">
-                <Card className="py-4 rounded-2xl">
-                  <CardHeader className="flex flex-row items-start gap-4">
-                    <div className="p-3 bg-muted rounded-full">
-                      <MapPin className="text-green-600" />
-                    </div>
-                    <div className="min-w-0">
-                      <CardTitle className="font-semibold">Procedencias</CardTitle>
-                      <p className="text-sm text-muted-foreground">Origen de los huéspedes</p>
-                    </div>
-                    <GuestSubtotalBadge assigned={originsSubtotal} total={guestsNumber} complete={originsComplete} />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="mb-2 hidden grid-cols-[7rem_1fr_1fr_6rem_2rem] gap-3 px-1 text-xs font-medium text-muted-foreground sm:grid">
-                      <span>Tipo</span>
-                      <span>Nombre</span>
-                      <span>Localidad</span>
-                      <span>Huéspedes</span>
-                      <span />
-                    </div>
-                    <div className="grid gap-2">
-                      {origins.map((origin, index) => (
-                        <OriginRow
-                          key={origin.id}
-                          origin={origin}
-                          index={index}
-                          originCount={origins.length}
-                          provinceNames={provinceNames}
-                          provinces={provinces}
-                          provincesLoading={provincesLoading}
-                          provincesError={provincesError}
-                          onUpdate={updateOrigin}
-                          onRemove={removeOrigin}
-                        />
-                      ))}
-                    </div>
-                    <Button type="button" variant="outline" className="mt-3 w-full border-dashed" onClick={addOrigin}><Plus className="size-4" />Agregar procedencia</Button>
-                  </CardContent>
-                </Card>
-            </TabsContent>
-
-          </Tabs>
-
-          {warning && (
-            <Alert variant="default" className="mt-4 border-amber-500/20 bg-amber-500/5 text-amber-900 dark:text-amber-100 [&_[data-slot=alert-description]]:text-amber-800/80 dark:[&_[data-slot=alert-description]]:text-amber-200/80">
-              <InfoIcon />
-              <AlertTitle>Revisá las procedencias</AlertTitle>
-              <AlertDescription>{warning}</AlertDescription>
-            </Alert>
+                </div>
+              </CardContent>
+            </Card>
           )}
-          
-          {error && (
-            <Alert variant="destructive" className="mt-4">
-              <InfoIcon />
-              <AlertTitle>Error</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
+
+          {step === 1 && (
+            <Card className="py-4 rounded-2xl">
+              <CardHeader className="flex flex-row items-start gap-4">
+                <div className="p-3 bg-muted rounded-full">
+                  <BriefcaseIcon className="text-green-600" />
+                </div>
+                <div className="min-w-0">
+                  <CardTitle className="font-semibold">Motivos de viaje</CardTitle>
+                  <p className="text-sm text-muted-foreground">Cantidad de huéspedes según el motivo.</p>
+                </div>
+                <GuestSubtotalBadge assigned={purposeSubtotal} total={guestsNumber} complete={purposeComplete} />
+              </CardHeader>
+              <CardContent>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {purposeOptions.map(({ value, label }) => <label key={value} className="grid gap-1 text-sm">{label}<Input aria-label={`Motivo ${label}`} type="number" min="0" step="1" value={purposeQuantities[value]} onChange={(event) => setPurposeQuantities({ ...purposeQuantities, [value]: event.target.value })} /></label>)}
+                </div>
+              </CardContent>
+            </Card>
           )}
-            <div className="flex justify-end gap-2">
-              <Button 
-                  className="p-4 cursor-pointer"
-                  size="lg"
-                  type="button" variant="outline"
-                  onClick={onCancel}
-                  disabled={saving}>Cancelar
+
+          {step === 2 && (
+            <Card className="py-4 rounded-2xl">
+              <CardHeader className="flex flex-row items-start gap-4">
+                <div className="p-3 bg-muted rounded-full">
+                  <MapPin className="text-green-600" />
+                </div>
+                <div className="min-w-0">
+                  <CardTitle className="font-semibold">Procedencias</CardTitle>
+                  <p className="text-sm text-muted-foreground">Origen de los huéspedes</p>
+                </div>
+                <GuestSubtotalBadge assigned={originsSubtotal} total={guestsNumber} complete={originsComplete} />
+              </CardHeader>
+              <CardContent>
+                <div className="mb-2 hidden grid-cols-[7rem_1fr_1fr_6rem_2rem] gap-3 px-1 text-xs font-medium text-muted-foreground sm:grid">
+                  <span>Tipo</span>
+                  <span>Nombre</span>
+                  <span>Localidad</span>
+                  <span>Huéspedes</span>
+                  <span />
+                </div>
+                <div className="grid gap-2">
+                  {origins.map((origin, index) => (
+                    <OriginRow
+                      key={origin.id}
+                      origin={origin}
+                      index={index}
+                      originCount={origins.length}
+                      provinceNames={provinceNames}
+                      provinces={provinces}
+                      provincesLoading={provincesLoading}
+                      provincesError={provincesError}
+                      onUpdate={updateOrigin}
+                      onRemove={removeOrigin}
+                    />
+                  ))}
+                </div>
+                <Button type="button" variant="outline" className="mt-3 w-full border-dashed" onClick={addOrigin}><Plus className="size-4" />Agregar procedencia</Button>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+
+        {warning && (
+          <Alert variant="default" className="mt-4 border-amber-500/20 bg-amber-500/5 text-amber-900 dark:text-amber-100 [&_[data-slot=alert-description]]:text-amber-800/80 dark:[&_[data-slot=alert-description]]:text-amber-200/80">
+            <InfoIcon />
+            <AlertTitle>Revisá las procedencias</AlertTitle>
+            <AlertDescription>{warning}</AlertDescription>
+          </Alert>
+        )}
+
+        {error && (
+          <Alert variant="destructive" className="mt-4">
+            <InfoIcon />
+            <AlertTitle>Error</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+        <div className="flex items-center justify-between gap-2">
+          <Button
+            className="p-4 cursor-pointer"
+            size="lg"
+            type="button" variant="outline"
+            onClick={onCancel}
+            disabled={saving}>Cancelar
+          </Button>
+          <div className="flex items-center gap-2">
+            {step > 0 &&
+              <Button
+                className="p-4 cursor-pointer"
+                size="lg"
+                type="button" variant="outline"
+                onClick={goBack}
+                disabled={saving}>
+                <ArrowLeft />
+                Anterior
+              </Button>}
+            {!isLastStep
+              ? <Button
+                className="cursor-pointer bg-green-600 hover:bg-green-700" size="lg"
+                type="button"
+                onClick={goNext}
+                disabled={!stepComplete(step) || saving}>
+                Siguiente
+                <ArrowRight />
               </Button>
-              <Button className="cursor-pointer bg-green-600 hover:bg-green-700" size="lg" type="submit"
-               disabled={saving}>
+              : <Button className="cursor-pointer bg-green-600 hover:bg-green-700" size="lg" type="submit"
+                disabled={!stepComplete(step) || saving}>
                 {saving ? "Guardando…" : initialRecord ? "Guardar cambios" : "Guardar estadística"}
-              </Button>
-            </div>
-        </form>
+              </Button>}
+          </div>
+        </div>
+      </form>
     </div>
   )
 }
@@ -394,46 +592,46 @@ function OriginRow({
 
   return (
     <div className="grid items-start gap-3 rounded-xl border bg-muted/40 p-3 sm:grid-cols-[7rem_1fr_1fr_6rem_2rem]">
-                          <label className="grid gap-1 text-sm">
-                            <span className="text-xs font-medium text-muted-foreground sm:hidden">Tipo</span>
-                            <Select value={origin.type} onValueChange={(value) => { if (value) onUpdate(origin.id, { type: value, locality: "" }) }}>
-                              <SelectTrigger aria-label={`Tipo de procedencia ${index + 1}`} className="h-8 w-full">
-                                <SelectValue>{(value) => (value === "COUNTRY" ? "País" : "Provincia")}</SelectValue>
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="PROVINCE">Provincia</SelectItem>
-                                <SelectItem value="COUNTRY">País</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </label>
-                          <label className="grid gap-1 text-sm">
-                            <span className="text-xs font-medium text-muted-foreground sm:hidden">{origin.type === "PROVINCE" ? "Provincia" : "País"}</span>
-                            {origin.type === "PROVINCE" && !provincesError ? (
-                              <ProvinceAutocomplete ariaLabel={`Nombre de procedencia ${index + 1}`} value={origin.name} onValueChange={(name) => onUpdate(origin.id, { name, locality: "" })} options={provinceNames} loading={provincesLoading} placeholder="Buscar provincia…" />
-                            ) : (
-                              <Input aria-label={`Nombre de procedencia ${index + 1}`} value={origin.name} placeholder={origin.type === "PROVINCE" ? "Buscar provincia…" : "Buscar país…"} onChange={(event) => onUpdate(origin.id, { name: event.target.value, locality: "" })} />
-                            )}
-                          </label>
-                          {hasProvinceName ? (
-                            <label className="grid gap-1 text-sm">
-                              <span className="text-xs font-medium text-muted-foreground sm:hidden">Localidad</span>
-                              {provinceId ? (
-                                <LocalityAutocomplete key={provinceId} provinceId={provinceId} ariaLabel={`Localidad de procedencia ${index + 1}`} value={origin.locality} onValueChange={(locality) => onUpdate(origin.id, { locality })} placeholder="Buscar localidad…" />
-                              ) : (
-                                <Input aria-label={`Localidad de procedencia ${index + 1}`} value={origin.locality} placeholder="Ingresar localidad…" onChange={(event) => onUpdate(origin.id, { locality: event.target.value })} />
-                              )}
-                            </label>
-                          ) : <div className="hidden sm:block" aria-hidden="true" />}
-                          <label className="w-full grid gap-1 text-sm">
-                            <span className="text-xs font-medium text-muted-foreground sm:hidden">Huéspedes</span>
-                            <Input aria-label={`Huéspedes de procedencia ${index + 1}`}
-                            type="number" min="0" step="1"
-                            className="tabular-nums"
-                            value={origin.quantity} onChange={(event) => onUpdate(origin.id, { quantity: event.target.value })} />
-                          </label>
-                          {originCount > 1 ? (
-                            <Button type="button" variant="ghost" size="icon" aria-label={`Quitar procedencia ${index + 1}`} className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive" onClick={() => onRemove(origin.id)}><Trash2 className="size-4" /></Button>
-                          ) : null}
+      <label className="grid gap-1 text-sm">
+        <span className="text-xs font-medium text-muted-foreground sm:hidden">Tipo</span>
+        <Select value={origin.type} onValueChange={(value) => { if (value) onUpdate(origin.id, { type: value, locality: "" }) }}>
+          <SelectTrigger aria-label={`Tipo de procedencia ${index + 1}`} className="h-8 w-full">
+            <SelectValue>{(value) => (value === "COUNTRY" ? "País" : "Provincia")}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="PROVINCE">Provincia</SelectItem>
+            <SelectItem value="COUNTRY">País</SelectItem>
+          </SelectContent>
+        </Select>
+      </label>
+      <label className="grid gap-1 text-sm">
+        <span className="text-xs font-medium text-muted-foreground sm:hidden">{origin.type === "PROVINCE" ? "Provincia" : "País"}</span>
+        {origin.type === "PROVINCE" && !provincesError ? (
+          <ProvinceAutocomplete ariaLabel={`Nombre de procedencia ${index + 1}`} value={origin.name} onValueChange={(name) => onUpdate(origin.id, { name, locality: "" })} options={provinceNames} loading={provincesLoading} placeholder="Buscar provincia…" />
+        ) : (
+          <Input aria-label={`Nombre de procedencia ${index + 1}`} value={origin.name} placeholder={origin.type === "PROVINCE" ? "Buscar provincia…" : "Buscar país…"} onChange={(event) => onUpdate(origin.id, { name: event.target.value, locality: "" })} />
+        )}
+      </label>
+      {hasProvinceName ? (
+        <label className="grid gap-1 text-sm">
+          <span className="text-xs font-medium text-muted-foreground sm:hidden">Localidad</span>
+          {provinceId ? (
+            <LocalityAutocomplete key={provinceId} provinceId={provinceId} ariaLabel={`Localidad de procedencia ${index + 1}`} value={origin.locality} onValueChange={(locality) => onUpdate(origin.id, { locality })} placeholder="Buscar localidad…" />
+          ) : (
+            <Input aria-label={`Localidad de procedencia ${index + 1}`} value={origin.locality} placeholder="Ingresar localidad…" onChange={(event) => onUpdate(origin.id, { locality: event.target.value })} />
+          )}
+        </label>
+      ) : <div className="hidden sm:block" aria-hidden="true" />}
+      <label className="w-full grid gap-1 text-sm">
+        <span className="text-xs font-medium text-muted-foreground sm:hidden">Huéspedes</span>
+        <Input aria-label={`Huéspedes de procedencia ${index + 1}`}
+          type="number" min="0" step="1"
+          className="tabular-nums"
+          value={origin.quantity} onChange={(event) => onUpdate(origin.id, { quantity: event.target.value })} />
+      </label>
+      {originCount > 1 ? (
+        <Button type="button" variant="ghost" size="icon" aria-label={`Quitar procedencia ${index + 1}`} className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive" onClick={() => onRemove(origin.id)}><Trash2 className="size-4" /></Button>
+      ) : null}
     </div>
   )
 }

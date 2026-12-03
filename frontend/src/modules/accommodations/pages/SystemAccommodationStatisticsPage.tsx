@@ -102,7 +102,7 @@ export default function SystemAccommodationStatisticsPage({
 
   const title = view === "records" ? "Registros diarios" : "Reportes"
 
-  return <main className="mx-auto w-full max-w-6xl space-y-6">
+  return <main className="mx-auto w-full max-w-7xl space-y-6">
     <header className="space-y-2">
       <h1 className="text-3xl font-semibold tracking-tight text-green-600">{title}</h1>
       <p className="text-sm text-muted-foreground">
@@ -195,7 +195,7 @@ export default function SystemAccommodationStatisticsPage({
           </Button>
         </AlertDescription>
       </Alert>}
-      {allSummaryQuery.data && !allSummaryQuery.isLoading && <AccommodationStatisticsReports summary={allSummaryQuery.data} records={[]} />}
+      {allSummaryQuery.data && !allSummaryQuery.isLoading && <AccommodationStatisticsReports summary={allSummaryQuery.data} records={[]} showOccupancy />}
     </>}
 
     {selectedId && selectedId !== "all" && !accommodationsLoading && !accommodationsError && (

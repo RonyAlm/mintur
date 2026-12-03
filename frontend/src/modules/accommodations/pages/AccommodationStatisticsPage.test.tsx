@@ -59,6 +59,8 @@ const summary: AccommodationStatisticsSummary = {
   from: "2026-10-01",
   to: "2026-10-27",
   totalGuests: 24,
+  capacityOccupancyPercentage: 60,
+  roomsOccupancyPercentage: 75,
   ageRanges: [{ ageRange: "AGE_18_30", quantity: 12 }],
   travelPurposes: [{ purpose: "TOURISM", quantity: 18 }],
   origins: [
@@ -146,6 +148,11 @@ describe("AccommodationStatisticsPage", () => {
     expect(screen.getAllByText("Buenos Aires")).toHaveLength(2)
     expect(screen.getByText("Provincia")).toBeInTheDocument()
     expect(screen.getByText("País")).toBeInTheDocument()
+    expect(screen.getByText("Ocupación por capacidad")).toBeInTheDocument()
+    expect(screen.getByText("60%")).toBeInTheDocument()
+    expect(screen.getByText("Ocupación por habitaciones")).toBeInTheDocument()
+    expect(screen.getByText("75%")).toBeInTheDocument()
+    expect(screen.queryByText("Origen registrado")).not.toBeInTheDocument()
     expect(screen.getByText("Registros cargados por los miembros")).toBeInTheDocument()
     expect(screen.queryByText("Mis Registros")).not.toBeInTheDocument()
     await waitFor(() => expect(accommodationStatisticsApi.getSummary).toHaveBeenCalledWith(
@@ -190,13 +197,23 @@ describe("AccommodationStatisticsPage", () => {
     expect(screen.queryByText("Registros cargados por los miembros")).not.toBeInTheDocument()
   })
 
+  it("hides occupancy from non-system users", async () => {
+    renderPage(["accommodation-statistics:read"], "reports", { memberRole: "OPERATOR", isSystemRole: false })
+
+    await screen.findByRole("heading", { name: "Reportes" })
+
+    expect(screen.queryByText("Ocupación por capacidad")).not.toBeInTheDocument()
+    expect(screen.queryByText("Ocupación por habitaciones")).not.toBeInTheDocument()
+    expect(screen.getByText("Origen registrado")).toBeInTheDocument()
+  })
+
   it("opens the daily entry form in a dialog", async () => {
     renderPage(["accommodation-statistics:read", "accommodation-statistics:create"], "entry")
 
     fireEvent.click(await screen.findByRole("button", { name: "Nueva Estadística" }))
 
     expect(await screen.findByRole("dialog")).toHaveTextContent("Carga diaria de estadística")
-    expect(screen.getByRole("button", { name: "Guardar estadística" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Siguiente" })).toBeInTheDocument()
   })
 
   it("navigates to the record detail page from the daily list", async () => {
@@ -228,7 +245,7 @@ describe("AccommodationStatisticsPage", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Editar registro" }))
     expect(await screen.findByRole("dialog")).toHaveTextContent("Editar registro")
-    expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Siguiente" })).toBeInTheDocument()
   })
 
   it("returns from a record detail to the accommodation statistics table", async () => {
@@ -409,7 +426,7 @@ describe("AccommodationStatisticsPage", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Nueva Estadística" }))
 
     expect(await screen.findByRole("dialog")).toHaveTextContent("Carga diaria de estadística")
-    expect(screen.getByRole("button", { name: "Guardar estadística" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Siguiente" })).toBeInTheDocument()
   })
 
   it("loads the full current month for the daily entry dashboard", async () => {
@@ -435,10 +452,10 @@ describe("AccommodationStatisticsPage", () => {
     fireEvent.change(screen.getByLabelText("Total de huéspedes"), { target: { value: "2" } })
     fireEvent.change(screen.getByLabelText("18 a 30 años"), { target: { value: "2" } })
 
-    await user.click(screen.getByRole("tab", { name: "Motivos de viaje" }))
+    await user.click(screen.getByRole("button", { name: "Siguiente" }))
     fireEvent.change(screen.getByLabelText("Motivo Turismo"), { target: { value: "2" } })
 
-    await user.click(screen.getByRole("tab", { name: "Procedencias" }))
+    await user.click(screen.getByRole("button", { name: "Siguiente" }))
     await user.click(screen.getByRole("combobox", { name: "Nombre de procedencia 1" }))
     await user.click(await screen.findByRole("option", { name: "Formosa" }))
     fireEvent.change(screen.getByLabelText("Huéspedes de procedencia 1"), { target: { value: "2" } })
