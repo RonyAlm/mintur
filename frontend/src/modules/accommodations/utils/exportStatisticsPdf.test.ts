@@ -64,6 +64,8 @@ const globalSummary: AllAccommodationsStatisticsSummary = {
   ...summary,
   totalRecords: 7,
   accomodationsCount: 3,
+  capacityOccupancyPercentage: 50,
+  roomsOccupancyPercentage: 75,
 }
 
 describe("exportAccommodationStatisticsToPdf", () => {
@@ -177,7 +179,18 @@ describe("exportAccommodationStatisticsToPdf", () => {
       14,
       expect.any(Number),
     )
-    // Sin registros diarios globales no se dibuja la sección de evolución.
-    expect(autoTableMock).toHaveBeenCalledTimes(3)
+    // Sin registros diarios globales no se dibuja la sección de evolución,
+    // pero sí la de ocupación, edades, motivos y procedencia.
+    expect(autoTableMock).toHaveBeenCalledTimes(4)
+
+    const occupancyTable = autoTableMock.mock.calls[0][1] as {
+      head: string[][]
+      body: string[][]
+    }
+    expect(occupancyTable.head).toEqual([["Métrica", "Porcentaje"]])
+    expect(occupancyTable.body).toEqual([
+      ["Ocupación por capacidad", "50%"],
+      ["Ocupación por habitaciones", "75%"],
+    ])
   })
 })
