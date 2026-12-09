@@ -413,8 +413,8 @@ export function AccommodationsTable({
           <Button
             type="button"
             variant="default"
-            className="bg-green-600 text-green-50 dark:bg-green-500/70
-            cursor-pointer shrink-0 hover:bg-green-600/80 dark:hover:bg-green-500/80"
+            className="bg-blue-600 text-blue-50 dark:bg-blue-500/70
+            cursor-pointer shrink-0 hover:bg-blue-600/80 dark:hover:bg-blue-500/80"
             disabled={loading || filteredCount === 0}
             onClick={() =>
               exportAccommodationsToPdf(
@@ -457,7 +457,7 @@ export function AccommodationsTable({
         </div>
       ) : (
         <Table className="w-full rounded-2xl">
-          <TableHeader className="px-6 rounded-2xl bg-green-200/40 dark:bg-green-200/10">
+          <TableHeader className="px-6 rounded-2xl bg-blue-200/40 dark:bg-blue-200/10">
             {table.getHeaderGroups().map((group) => (
               <TableRow
                 key={group.id}

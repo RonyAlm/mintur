@@ -45,7 +45,7 @@ describe("WeeklyCalendar", () => {
     expect(document.querySelector('[aria-current="date"]')).toHaveTextContent("Hoy")
   })
 
-  it("marks today as loaded (green) and keeps it visually distinct when it has a statistic", async () => {
+  it("marks today as loaded (blue) and keeps it visually distinct when it has a statistic", async () => {
     const todayKey = format(new Date(), "yyyy-MM-dd")
     const record: AccommodationDailyStatistic = {
       id: "r1",

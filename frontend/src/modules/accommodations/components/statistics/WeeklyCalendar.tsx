@@ -21,8 +21,8 @@ function DayCell({ day, onSelect }: { day: WeeklyCalendarDay; onSelect?: () => v
 
   const className = cn(
     "flex min-w-32 flex-col items-center justify-center gap-1 rounded-lg border p-4 text-center",
-    isToday ? "border-green-600 bg-green-400/10" : "border-border/60 bg-muted/20",
-    interactive && "cursor-pointer transition-colors hover:border-green-600/60 hover:bg-accent",
+    isToday ? "border-blue-600 bg-blue-400/10" : "border-border/60 bg-muted/20",
+    interactive && "cursor-pointer transition-colors hover:border-blue-600/60 hover:bg-accent",
   )
 
   const label = `${day.weekdayLabel} ${day.dateLabel}: ${day.statusLabel}`

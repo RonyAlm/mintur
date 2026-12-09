@@ -34,7 +34,7 @@ function SummaryCard({ title, value, description, icon }
   return <Card>
     <CardHeader className="flex flex-row gap-4 items-center">
       <div className="">
-        <IconCard className="text-green-600 size-4" />
+        <IconCard className="text-blue-400 size-4" />
       </div>
       <CardTitle className="text-sm leading-5 font-medium text-muted-foreground">{title}
       </CardTitle>
@@ -104,8 +104,8 @@ export default function AccommodationStatisticsReports({ summary, records, showO
     {!isGlobalSummary &&
       <Card>
         <CardHeader className="flex flex-row gap-4 items-center mb-4">
-          <div className="p-3 rounded-full bg-green-200/20 dark:bg-green-200/10">
-            <ChartArea className="text-green-600 size-4" />
+          <div className="p-3 rounded-full bg-blue-200/20 dark:bg-blue-200/10">
+            <ChartArea className="text-blue-400 size-4" />
           </div>
           <div>
             <CardTitle>Evolución diaria de huéspedes</CardTitle>
@@ -116,7 +116,7 @@ export default function AccommodationStatisticsReports({ summary, records, showO
         <CardContent>
           {guestTrendData.length ?
             <ChartContainer
-              config={{ guests: { label: "Huéspedes", color: "#15ee39" } }}
+              config={{ guests: { label: "Huéspedes", color: "#1577ee" } }}
               className="h-72 w-full" role="img" aria-label="Huéspedes registrados por día">
               <AreaChart accessibilityLayer
                 data={guestTrendData}
@@ -127,8 +127,8 @@ export default function AccommodationStatisticsReports({ summary, records, showO
                 <YAxis allowDecimals={false} tickLine={false}
                   axisLine={false} />
                 <Tooltip content={<ChartTooltipContent nameKey="guests" />} />
-                <Area type="monotone" dataKey="guests" stroke="#15ee39"
-                  strokeWidth={2} fill="#15ee39" fillOpacity={0.18}
+                <Area type="monotone" dataKey="guests" stroke="#1577ee"
+                  strokeWidth={2} fill="#1577ee" fillOpacity={0.18}
                   activeDot={{ r: 4 }} />
               </AreaChart>
             </ChartContainer>
@@ -138,8 +138,8 @@ export default function AccommodationStatisticsReports({ summary, records, showO
     <section className="grid gap-5 lg:grid-cols-2">
       <Card>
         <CardHeader className="flex flex-row gap-4 items-center mb-4">
-          <div className="p-3 rounded-full bg-green-200/20 dark:bg-green-200/10">
-            <ChartBar className="text-green-600 size-4" />
+          <div className="p-3 rounded-full bg-blue-200/20 dark:bg-blue-200/10">
+            <ChartBar className="text-blue-400 size-4" />
           </div>
           <CardTitle>Huéspedes por rango de edad</CardTitle>
         </CardHeader>
@@ -165,8 +165,8 @@ export default function AccommodationStatisticsReports({ summary, records, showO
       </Card>
       <Card>
         <CardHeader className="flex flex-row gap-4 items-center mb-4">
-          <div className="p-3 rounded-full bg-green-200/20 dark:bg-green-200/10">
-            <ChartPie className="text-green-600 size-4" />
+          <div className="p-3 rounded-full bg-blue-200/20 dark:bg-blue-200/10">
+            <ChartPie className="text-blue-400 size-4" />
           </div>
           <CardTitle>Huéspedes por motivo del viaje</CardTitle>
         </CardHeader>
@@ -182,8 +182,8 @@ export default function AccommodationStatisticsReports({ summary, records, showO
     </section>
     <Card>
       <CardHeader className="flex flex-row gap-4 items-center mb-4">
-        <div className="p-3 rounded-full bg-green-200/20 dark:bg-green-200/10">
-          <ChartBar className="text-green-600 size-4" />
+        <div className="p-3 rounded-full bg-blue-200/20 dark:bg-blue-200/10">
+          <ChartBar className="text-blue-400 size-4" />
         </div>
         <CardTitle>Procedencia de los huéspedes</CardTitle>
       </CardHeader>
@@ -210,8 +210,8 @@ export default function AccommodationStatisticsReports({ summary, records, showO
             </ChartContainer>
           </section>}
         {summary.origins.length ?
-          <Table aria-label="Procedencia de los huéspedes" className="border border-green-100 dark:border-green-900/40 mt-4">
-            <TableHeader className="bg-green-100 dark:bg-green-900/40">
+          <Table aria-label="Procedencia de los huéspedes" className="border border-blue-100 dark:border-blue-900/40 mt-4">
+            <TableHeader className="bg-blue-100 dark:bg-blue-900/40">
               <TableRow>
                 <TableHead>Procedencia</TableHead>
                 <TableHead>Tipo</TableHead>

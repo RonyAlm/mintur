@@ -388,16 +388,16 @@ export default function AccommodationDailyStatisticForm({
                         isActive
                           ? "text-foreground"
                           : isDone
-                            ? "text-green-700 dark:text-green-300"
+                            ? "text-blue-700 dark:text-blue-300"
                             : "text-muted-foreground",
                         clickable ? "cursor-pointer" : "cursor-not-allowed",
                       )}>
                       <span className={cn(
                         "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors",
                         isActive
-                          ? "bg-green-600 text-white"
+                          ? "bg-blue-600 text-white"
                           : isDone
-                            ? "bg-green-600 text-white"
+                            ? "bg-blue-600 text-white"
                             : "bg-muted text-muted-foreground",
                       )}>
                         {isDone ? <Check className="size-3.5" /> : index + 1}
@@ -414,7 +414,7 @@ export default function AccommodationDailyStatisticForm({
                       <div
                         className={cn(
                           "h-full rounded-full transition-all duration-300",
-                          isDone || isActive ? "bg-green-600" : "bg-green-600/40",
+                          isDone || isActive ? "bg-blue-600" : "bg-blue-600/40",
                         )}
                         style={{ width: `${progress}%` }} />
                     </div>
@@ -428,7 +428,7 @@ export default function AccommodationDailyStatisticForm({
             <Card className="py-4 rounded-2xl">
               <CardHeader className="flex flex-row items-start gap-4">
                 <div className="p-3 bg-muted rounded-full">
-                  <UsersIcon className=" text-green-600" />
+                  <UsersIcon className=" text-blue-400" />
                 </div>
                 <div className="min-w-0">
                   <CardTitle className="font-semibold">Rangos de edad</CardTitle>
@@ -452,7 +452,7 @@ export default function AccommodationDailyStatisticForm({
             <Card className="py-4 rounded-2xl">
               <CardHeader className="flex flex-row items-start gap-4">
                 <div className="p-3 bg-muted rounded-full">
-                  <BriefcaseIcon className="text-green-600" />
+                  <BriefcaseIcon className="text-blue-400" />
                 </div>
                 <div className="min-w-0">
                   <CardTitle className="font-semibold">Motivos de viaje</CardTitle>
@@ -472,7 +472,7 @@ export default function AccommodationDailyStatisticForm({
             <Card className="py-4 rounded-2xl">
               <CardHeader className="flex flex-row items-start gap-4">
                 <div className="p-3 bg-muted rounded-full">
-                  <MapPin className="text-green-600" />
+                  <MapPin className="text-blue-400" />
                 </div>
                 <div className="min-w-0">
                   <CardTitle className="font-semibold">Procedencias</CardTitle>
@@ -546,14 +546,14 @@ export default function AccommodationDailyStatisticForm({
               </Button>}
             {!isLastStep
               ? <Button
-                className="cursor-pointer bg-green-600 hover:bg-green-700" size="lg"
+                className="cursor-pointer text-blue-50 bg-blue-600 hover:bg-blue-700" size="lg"
                 type="button"
                 onClick={goNext}
                 disabled={!stepComplete(step) || saving}>
                 Siguiente
                 <ArrowRight />
               </Button>
-              : <Button className="cursor-pointer bg-green-600 hover:bg-green-700" size="lg" type="submit"
+              : <Button className="cursor-pointer text-blue-50 bg-blue-600 hover:bg-blue-700" size="lg" type="submit"
                 disabled={!stepComplete(step) || saving}>
                 {saving ? "Guardando…" : initialRecord ? "Guardar cambios" : "Guardar estadística"}
               </Button>}

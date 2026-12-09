@@ -27,8 +27,8 @@ export default function AccommodationStatisticsEntryDashboard({
   return <>
     <Card className="flex flex-col gap-2">
       <CardHeader className="flex flex-row items-center gap-4">
-        <div className=" bg-green-300/20 dark:bg-green-300/10 p-3 rounded-full">
-           <CalendarCheckIcon className="text-green-600 size-4" />
+        <div className=" bg-blue-300/20 dark:bg-blue-300/10 p-3 rounded-full">
+           <CalendarCheckIcon className="text-blue-400 size-4" />
         </div>
         <CardTitle className="text-lg">Estado de carga</CardTitle>
       </CardHeader>
@@ -43,8 +43,8 @@ export default function AccommodationStatisticsEntryDashboard({
     <section className="grid gap-4 sm:grid-cols-2">
       <Card>
         <CardHeader className="flex flex-row items-center gap-4">
-          <div className=" bg-green-300/20 dark:bg-green-300/10 p-3 rounded-full">
-             <Clock10Icon className="text-green-600 size-4" />
+          <div className=" bg-blue-300/20 dark:bg-blue-300/10 p-3 rounded-full">
+             <Clock10Icon className="text-blue-400 size-4" />
           </div>
           <CardTitle className="text-lg">Última carga</CardTitle>
         </CardHeader>
@@ -65,8 +65,8 @@ export default function AccommodationStatisticsEntryDashboard({
       </Card>
       <Card>
         <CardHeader className="flex flex-row items-center gap-4">
-          <div className=" bg-green-300/20 dark:bg-green-300/10 p-3 rounded-full">
-             <ChartLine className="text-green-600 size-4" />
+          <div className=" bg-blue-300/20 dark:bg-blue-300/10 p-3 rounded-full">
+             <ChartLine className="text-blue-400 size-4" />
           </div>
           <CardTitle>
             Registros del mes
@@ -76,7 +76,7 @@ export default function AccommodationStatisticsEntryDashboard({
           {/* <p className="font-semibold">{monthRecordsCount} de {daysInMonth} días</p>
           <div className="mt-3 flex items-center gap-3">
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-              <div className="h-full rounded-full bg-green-600 transition-all"
+              <div className="h-full rounded-full bg-blue-600 transition-all"
                style={{ width: `${monthProgress}%` }} />
                </div>
                <span 

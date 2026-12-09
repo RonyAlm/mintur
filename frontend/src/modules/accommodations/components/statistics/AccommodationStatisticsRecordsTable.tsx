@@ -35,8 +35,8 @@ export default function AccommodationStatisticsRecordsTable({
 }: AccommodationStatisticsRecordsTableProps) {
   return <Card>
     <CardHeader className="flex flex-row gap-4 items-center">
-      <div className="p-3 rounded-full bg-green-200/20 dark:bg-green-200/10">
-        <CalendarDaysIcon className="text-green-600 size-4" />
+      <div className="p-3 rounded-full bg-blue-200/20 dark:bg-blue-200/10">
+        <CalendarDaysIcon className="text-blue-400 size-4" />
       </div>
       <div>
       <CardTitle>{isSystemRole ? "Registros cargados por los miembros" : "Mis Registros"}</CardTitle>

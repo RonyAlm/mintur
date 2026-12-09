@@ -68,7 +68,7 @@ export default function AccommodationStatisticsPeriodFilters({
         aria-label={periodFilterLabel}>
         {periods.map(({ value, label }) =>
           <Button key={value} type="button" size="lg"
-            className={`p-4 cursor-pointer ${period === value ? "bg-green-600 text-white hover:bg-green-600" : ""}`}
+            className={`p-4 cursor-pointer ${period === value ? "bg-blue-600 text-white hover:bg-blue-600" : ""}`}
             variant={period === value ? "default" : "outline"}
             aria-pressed={period === value}
             onClick={() => onPeriodChange(value)}>{label}

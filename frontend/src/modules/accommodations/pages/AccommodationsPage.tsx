@@ -1,7 +1,7 @@
 
 import { useState } from "react"
 import { useNavigate } from "react-router"
-import { Building2Icon, RefreshCwIcon } from "lucide-react"
+import { RefreshCwIcon } from "lucide-react"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -88,8 +88,7 @@ export default function AccommodationsPage() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                        <Building2Icon className="size-6 text-green-600/60" />
-                        <h1 className="text-2xl font-semibold tracking-tight text-green-600">
+                        <h1 className="text-2xl font-semibold tracking-tight text-blue-950/95 dark:text-blue-100">
                             Alojamientos
                         </h1>
                     </div>
@@ -111,7 +110,7 @@ export default function AccommodationsPage() {
                     {
                         canCreate &&
                         <Button
-                            className="bg-green-600 hover:bg-green-700 text-green-50 p-4 cursor-pointer"
+                            className="bg-blue-600 hover:bg-blue-700 text-blue-50 p-4 cursor-pointer"
                             size="lg"
                             onClick={() => {
                                 setEditingAccommodation(null)
@@ -148,7 +147,7 @@ export default function AccommodationsPage() {
             <Card className="m-0 p-0">
                 <CardHeader className="flex flex-row gap-4 items-center">
                 
-                        {/* <ListIcon className="size-6 text-green-600/60" />
+                        {/* <ListIcon className="size-6 text-blue-400/60" />
                     
                     <CardTitle className="text-base">
                         Listado de alojamientos

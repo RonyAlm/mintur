@@ -16,7 +16,7 @@ function Progress({
     >
       {children}
       <ProgressTrack>
-        <ProgressIndicator className="bg-green-500" />
+        <ProgressIndicator className="bg-blue-500" />
       </ProgressTrack>
     </ProgressPrimitive.Root>
   )

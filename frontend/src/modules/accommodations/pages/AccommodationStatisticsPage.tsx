@@ -176,8 +176,8 @@ const AccommodationStatisticsPage = forwardRef<AccommodationStatisticsPageHandle
           }}>
           <DialogContent className="max-h-[90vh] max-w-3xl p-0 pb-4 overflow-auto  scrollbar-thin">
             <DialogHeader className="flex flex-row items-center gap-4 border-b p-4">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full p-4 bg-green-200/20 dark:bg-green-200/10">
-                <CalendarCheck2Icon className="text-green-500 h-6 w-6" />
+              <div className="flex h-16 w-16 items-center justify-center rounded-full p-4 bg-blue-200/20 dark:bg-blue-200/10">
+                <CalendarCheck2Icon className="text-blue-400 h-6 w-6" />
               </div>
               <div className="flex flex-col">
                 <DialogTitle>{editingRecord ? "Editar registro" : "Carga diaria de estadística"}</DialogTitle>

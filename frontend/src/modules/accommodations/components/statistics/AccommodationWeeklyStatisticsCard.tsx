@@ -11,7 +11,7 @@ import type { AccommodationDailyStatistic } from "../../types/accommodation-stat
 import { useWeeklyStatistics } from "../../hooks/useWeeklyStatistics"
 
 const chartConfig = {
-  guests: { label: "Huéspedes", color: "#15ee39" },
+  guests: { label: "Huéspedes", color: "#1577ee" },
 }
 
 interface AccommodationWeeklyStatisticsCardProps {
@@ -54,8 +54,8 @@ export default function AccommodationWeeklyStatisticsCard({
   return (
     <Card className="flex flex-col">
       <CardHeader className="flex flex-row items-center gap-4">
-        <div className="bg-green-300/20 p-3 rounded-full dark:bg-green-300/10">
-          <CalendarDaysIcon className="text-green-600 size-4" />
+        <div className="bg-blue-300/20 p-3 rounded-full dark:bg-blue-300/10">
+          <CalendarDaysIcon className="text-blue-400 size-4" />
         </div>
         <div>
           <CardTitle>Estadísticas</CardTitle>
@@ -84,7 +84,7 @@ export default function AccommodationWeeklyStatisticsCard({
                   <span className="text-muted-foreground text-lg">{totalGuests.toLocaleString("es-AR")}</span>
                 </p>
               </div>
-              <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800 dark:bg-green-950 dark:text-green-300">
+              <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800 dark:bg-blue-950 dark:text-blue-300">
                 {loadedDaysCount} de {totalDays} días cargados
               </span>
             </div>
@@ -101,7 +101,7 @@ export default function AccommodationWeeklyStatisticsCard({
                   <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} />
                   <YAxis allowDecimals={false} width={28} tickLine={false} axisLine={false} />
                   <Tooltip content={<ChartTooltipContent nameKey="guests" />} />
-                  <Bar dataKey="guests" fill="#15ee3981" radius={4} />
+                  <Bar dataKey="guests" fill="#1577ee81" radius={4} />
                 </BarChart>
               </ChartContainer>
             ) : (

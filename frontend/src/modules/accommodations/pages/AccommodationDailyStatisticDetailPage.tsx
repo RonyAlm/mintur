@@ -48,8 +48,8 @@ export function SummaryCard({ title, value, description, icon }: { title: string
   }
   return <Card>
     <CardHeader className="flex flex-row gap-4 items-center">
-      <div className="p-3 rounded-full bg-green-200/20 dark:bg-green-200/10">
-        <IconCard className="text-green-600 size-4" />
+      <div className="p-3 rounded-full bg-blue-200/20 dark:bg-blue-200/10">
+        <IconCard className="text-blue-400 size-4" />
       </div>
       <CardTitle className="text-lg font-medium text-muted-foreground">{title}</CardTitle>
     </CardHeader>
@@ -122,7 +122,7 @@ export default function AccommodationDailyStatisticDetailPage() {
         </div>
         {canUpdate && !editing &&
           <Button size="lg"
-            className="flex items-center p-4 bg-green-600 hover:bg-green-700 cursor-pointer"
+            className="flex items-center p-4 bg-blue-600 hover:bg-blue-700 cursor-pointer"
             onClick={() => setEditing(true)}>
             Editar registro
             <PencilIcon className="ml-2 size-4" aria-hidden="true" />
@@ -150,8 +150,8 @@ export default function AccommodationDailyStatisticDetailPage() {
         <section className="grid gap-4 sm:grid-cols-2">
           <Card>
             <CardHeader className="flex flex-row gap-4 items-center">
-              <div className="p-3 rounded-full bg-green-200/20 dark:bg-green-200/10">
-                <Users2Icon className="text-green-600 size-4" />
+              <div className="p-3 rounded-full bg-blue-200/20 dark:bg-blue-200/10">
+                <Users2Icon className="text-blue-400 size-4" />
               </div>
               <CardTitle className="text-base">Rangos de edad</CardTitle>
             </CardHeader>
@@ -166,8 +166,8 @@ export default function AccommodationDailyStatisticDetailPage() {
           </Card>
           <Card>
             <CardHeader className="flex flex-row gap-4 items-center">
-              <div className="p-3 rounded-full bg-green-200/20 dark:bg-green-200/10">
-                <BriefcaseIcon className="text-green-600 size-4" />
+              <div className="p-3 rounded-full bg-blue-200/20 dark:bg-blue-200/10">
+                <BriefcaseIcon className="text-blue-400 size-4" />
               </div>
               <CardTitle className="text-base">Motivo del viaje</CardTitle>
             </CardHeader>
@@ -183,8 +183,8 @@ export default function AccommodationDailyStatisticDetailPage() {
         </section>
         <Card>
           <CardHeader className="flex flex-row gap-4 items-center">
-            <div className="p-3 rounded-full bg-green-200/20 dark:bg-green-200/10">
-               <Globe2Icon className="text-green-600 size-4" />
+            <div className="p-3 rounded-full bg-blue-200/20 dark:bg-blue-200/10">
+               <Globe2Icon className="text-blue-400 size-4" />
             </div>
             <CardTitle className="text-base">
               Procedencia de los huéspedes
@@ -193,7 +193,7 @@ export default function AccommodationDailyStatisticDetailPage() {
           <CardContent>
             {origins.length > 0
               ? <Table>
-                <TableHeader className="bg-green-100 dark:bg-green-900/30">
+                <TableHeader className="bg-blue-100 dark:bg-blue-900/30">
                   <TableRow>
                     <TableHead>Procedencia</TableHead>
                     <TableHead>Tipo</TableHead>
@@ -215,8 +215,8 @@ export default function AccommodationDailyStatisticDetailPage() {
       <Dialog open={editing} onOpenChange={setEditing}>
         <DialogContent className="max-h-[90vh] max-w-3xl p-0 pb-4 overflow-auto  scrollbar-thin">
           <DialogHeader className="flex flex-row items-center gap-4 border-b p-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full p-4 bg-green-200/20 dark:bg-green-200/10">
-              <CalendarDaysIcon className="text-green-500 h-6 w-6" />
+            <div className="flex h-16 w-16 items-center justify-center rounded-full p-4 bg-blue-200/20 dark:bg-blue-200/10">
+              <CalendarDaysIcon className="text-blue-400 h-6 w-6" />
             </div>
             <div className="flex flex-col">
               <DialogTitle>Editar registro</DialogTitle>

@@ -33,7 +33,7 @@ function Detail({ label, value, icon, link }:
       {
         link ? (
           <a target="_blank" rel="noopener noreferrer" href={link}
-            className="mt-1 wrap-break-word text-sm font-medium hover:underline hover:text-green-600">
+            className="mt-1 wrap-break-word text-sm font-medium hover:underline hover:text-blue-400">
             {value === null || value === undefined || value === "" ? "No especificado" : value}
           </a>
         ) : (
@@ -202,8 +202,8 @@ export default function AccommodationDetailPage() {
                   />
                 ) : (
                   <div className="flex size-20 shrink-0 items-center justify-center rounded-xl
-                   bg-linear-to-br from-green-100 to-green-50 text-green-700 
-                   sm:size-28 dark:from-green-950 dark:to-green-900 dark:text-green-300">
+                   bg-linear-to-br from-blue-100 to-blue-50 text-blue-700 
+                   sm:size-28 dark:from-blue-950 dark:to-blue-900 dark:text-blue-300">
                     <Building2Icon className="size-9" aria-hidden="true" />
                   </div>
                 )}
@@ -214,7 +214,7 @@ export default function AccommodationDetailPage() {
                       {accommodation.organization.name}
                     </h2>
                     <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold
-                       ${accommodation.isActive ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300"
+                       ${accommodation.isActive ? "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300"
                         : "bg-muted text-muted-foreground"}`}>
                       <CheckCircle2Icon className="size-3.5" aria-hidden="true" />
                       {accommodation.isActive ? "Activo" : "Inactivo"}
@@ -224,7 +224,7 @@ export default function AccommodationDetailPage() {
                   <a
                     target="_blank" rel="noopener noreferrer"
                     href={accommodation?.addressMap ? accommodation.addressMap : ``}
-                    className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground hover:text-green-700">
+                    className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground hover:text-blue-700">
                     <MapPinIcon className="size-4" aria-hidden="true" />
                     <span>
                       {accommodation.type === AccommodationType.HOTEL && "Hotel"}
@@ -249,8 +249,8 @@ export default function AccommodationDetailPage() {
             <section className="grid gap-5 lg:grid-cols-2">
               <Card>
                 <CardHeader className="flex flex-row items-center gap-4">
-                  <div className=" bg-green-300/20 dark:bg-green-300/10 p-3 rounded-full">
-                    <ListTree className="text-green-600 size-4" />
+                  <div className=" bg-blue-300/20 dark:bg-blue-300/10 p-3 rounded-full">
+                    <ListTree className="text-blue-400 size-4" />
                   </div>
                   <CardTitle>Información del establecimiento</CardTitle>
                 </CardHeader>
@@ -282,8 +282,8 @@ export default function AccommodationDetailPage() {
               </Card>
               <Card>
                 <CardHeader className="flex flex-row items-center gap-4">
-                  <div className=" bg-green-300/20 dark:bg-green-300/10 p-3 rounded-full">
-                    <SquareUser className="text-green-600 size-4" />
+                  <div className=" bg-blue-300/20 dark:bg-blue-300/10 p-3 rounded-full">
+                    <SquareUser className="text-blue-400 size-4" />
                   </div>
                   <CardTitle>Información de Contacto</CardTitle>
                 </CardHeader>
@@ -330,8 +330,8 @@ export default function AccommodationDetailPage() {
               <section className="grid gap-5 lg:grid-cols-2">
                 <Card>
                   <CardHeader className="flex flex-row items-center gap-4">
-                    <div className=" bg-green-300/20 dark:bg-green-300/10 p-3 rounded-full">
-                      <UsersIcon className="text-green-600 size-4" />
+                    <div className=" bg-blue-300/20 dark:bg-blue-300/10 p-3 rounded-full">
+                      <UsersIcon className="text-blue-400 size-4" />
                     </div>
                     <CardTitle>Miembros de la organización</CardTitle>
                   </CardHeader>
@@ -372,7 +372,7 @@ export default function AccommodationDetailPage() {
                     {canManageMembers &&
                       <div className="pt-2 w-full flex justify-end">
                         <Button
-                          className=" bg-green-600 text-white hover:bg-green-700 dark:bg-green-600 dark:hover:bg-green-700 cursor-pointer"
+                          className=" bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700 cursor-pointer"
                           size="lg" type="button"
                           onClick={() => { setSelectedUserId(""); setAddMemberDialogOpen(true) }}>
                           Agregar miembro
