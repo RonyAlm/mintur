@@ -17,7 +17,7 @@ function StatCard({
       aria-label={`${value} ${label}`}
       className="flex min-w-0 items-center gap-4 rounded-2xl border bg-card/90 p-4 md:p-5"
     >
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
         {icon}
       </span>
       <div className="min-w-0">

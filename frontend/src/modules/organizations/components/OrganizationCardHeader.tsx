@@ -26,7 +26,7 @@ export default function OrganizationCardHeader({
           className="size-20 shrink-0 rounded-xl object-cover sm:size-28"
         />
       ) : (
-        <div className="flex size-20 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-emerald-50 text-emerald-700 sm:size-28 dark:from-emerald-950 dark:to-emerald-900 dark:text-emerald-300">
+        <div className="flex size-20 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-100 to-blue-50 text-blue-700 sm:size-28 dark:from-blue-950 dark:to-blue-900 dark:text-blue-300">
           <Building2Icon className="size-9" aria-hidden="true" />
         </div>
       )}
@@ -47,7 +47,7 @@ export default function OrganizationCardHeader({
         <a
           target="_blank" rel="noopener noreferrer"
           href={accommodation?.addressMap ? accommodation.addressMap : ``}
-          className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground hover:text-green-700">
+          className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground hover:text-blue-700">
           <MapPinIcon className="size-4" aria-hidden="true" />
           <span>
             {isAccommodation

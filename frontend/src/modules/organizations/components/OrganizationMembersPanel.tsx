@@ -29,7 +29,7 @@ export default function OrganizationMembersPanel({
           {members.map((member) => (
             <li key={member.user.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" aria-hidden="true">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-blue-800 dark:bg-blue-950 dark:text-blue-300" aria-hidden="true">
                   {member.user.username.slice(0, 1).toLocaleUpperCase()}
                 </span>
                 <div className="min-w-0">
