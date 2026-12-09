@@ -107,7 +107,8 @@ export default function OperatorDashboard() {
 
       {selectedAccommodation && canCreate && (
         <div>
-          <Button size="lg" className="bg-green-600 hover:bg-green-700" render={<Link to={entryPath} />}>
+          <Button size="lg" className="text-blue-50 bg-blue-600 hover:bg-blue-700"
+           render={<Link to={entryPath} />}>
             <CalendarPlusIcon className="mr-2 size-5" aria-hidden="true" />
             Nueva carga diaria
           </Button>

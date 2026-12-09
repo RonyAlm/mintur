@@ -32,7 +32,7 @@ export default function DashboardFilters({
             variant={active ? "default" : "outline"}
             aria-pressed={active}
             onClick={() => onPeriodChange(value)}
-            className={cn(active && "bg-green-600 text-white hover:bg-green-700")}
+            className={cn(active && "bg-blue-600 text-white hover:bg-blue-700")}
           >
             {periodLabel}
           </Button>

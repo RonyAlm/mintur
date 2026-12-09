@@ -23,8 +23,8 @@ export default function WeeklyLoadStatus({ accommodationId }: WeeklyLoadStatusPr
   return (
     <Card>
       <CardHeader className="flex flex-row items-center gap-4">
-        <div className=" bg-green-300/20 dark:bg-green-300/10 p-3 rounded-full">
-          <CalendarCheckIcon className="text-green-600 size-4" />
+        <div className=" bg-blue-300/20 dark:bg-blue-300/10 p-3 rounded-full">
+          <CalendarCheckIcon className="text-blue-400 size-4" />
         </div>
         <CardTitle>Estado de carga semanal</CardTitle>
       </CardHeader>

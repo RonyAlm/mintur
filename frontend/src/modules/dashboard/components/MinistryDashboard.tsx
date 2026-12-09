@@ -62,7 +62,7 @@ interface MinistryDashboardProps {
 const chartColors = ["#2563EB", "#06B6D4", "#10B981", "#F59E0B", "#F43F5E", "#8B5CF6", "#14B8A6", "#F97316"]
 
 const evolutionConfig = {
-  guests: { label: "Visitantes", color: "#15ee39" },
+  guests: { label: "Visitantes", color: "#1577ee" },
 } satisfies ChartConfig
 
 const motivesConfig = {
@@ -197,8 +197,8 @@ export default function MinistryDashboard({ isSystemRole }: MinistryDashboardPro
       <section aria-label="Gráficos" className="grid gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader className="flex flex-row items-center gap-4">
-            <div className=" bg-green-300/20 dark:bg-green-300/10 p-3 rounded-full">
-              <ChartArea className="text-green-600 size-4" />
+            <div className=" bg-blue-100 dark:bg-blue-200/10 p-3 rounded-full">
+              <ChartArea className="text-blue-400 size-4" />
             </div>
             <div>
               <CardTitle>Evolución de visitantes</CardTitle>
@@ -213,7 +213,7 @@ export default function MinistryDashboard({ isSystemRole }: MinistryDashboardPro
                   <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
                   <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
                   <ChartTooltip cursor={false} content={<ChartTooltipContent nameKey="guests" />} />
-                  <Area type="monotone" dataKey="guests" stroke="#15ee39" strokeWidth={2} fill="#15ee39" fillOpacity={0.18} activeDot={{ r: 4 }} />
+                  <Area type="monotone" dataKey="guests" stroke="#1577ee" strokeWidth={2} fill="#1577ee" fillOpacity={0.18} activeDot={{ r: 4 }} />
                 </AreaChart>
               </ChartContainer>
             ) : (
@@ -224,8 +224,8 @@ export default function MinistryDashboard({ isSystemRole }: MinistryDashboardPro
 
         <Card>
           <CardHeader className="flex flex-row items-center gap-4">
-            <div className=" bg-green-300/20 dark:bg-green-300/10 p-3 rounded-full">
-              <TrendingUpDownIcon className="text-green-600 size-4" />
+            <div className=" bg-blue-100 dark:bg-blue-200/10 p-3 rounded-full">
+              <TrendingUpDownIcon className="text-blue-400 size-4" />
             </div>
             <div>
               <CardTitle>Comparación entre períodos</CardTitle>
@@ -270,8 +270,8 @@ export default function MinistryDashboard({ isSystemRole }: MinistryDashboardPro
       <section aria-label="Distribuciones" className="grid gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center gap-4">
-            <div className=" bg-green-300/20 dark:bg-green-300/10 p-3 rounded-full">
-               <ChartPieIcon className="text-green-600 size-4" />
+            <div className=" bg-blue-100 dark:bg-blue-200/10 p-3 rounded-full">
+               <ChartPieIcon className="text-blue-400 size-4" />
             </div>
             <div>
             <CardTitle>Motivos del viaje</CardTitle>
@@ -311,8 +311,8 @@ export default function MinistryDashboard({ isSystemRole }: MinistryDashboardPro
 
         <Card>
           <CardHeader className="flex flex-row items-center gap-4">
-            <div className=" bg-green-300/20 dark:bg-green-300/10 p-3 rounded-full">
-              <Globe2Icon className="text-green-600 size-4" />
+            <div className=" bg-blue-100 dark:bg-blue-200/10 p-3 rounded-full">
+              <Globe2Icon className="text-blue-400 size-4" />
             </div>
             <div>
               <CardTitle>Procedencia de visitantes</CardTitle>
@@ -344,8 +344,8 @@ export default function MinistryDashboard({ isSystemRole }: MinistryDashboardPro
       <section aria-label="Secciones inferiores" className="grid gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center gap-4">
-            <div className=" bg-green-300/20 dark:bg-green-300/10 p-3 rounded-full">
-              <CalendarClock className="size-4 text-green-600" aria-hidden="true" />
+            <div className=" bg-blue-100 dark:bg-blue-200/10 p-3 rounded-full">
+              <CalendarClock className="size-4 text-blue-400" aria-hidden="true" />
             </div>
             <div>
             <CardTitle>Estado de carga</CardTitle>
@@ -395,8 +395,8 @@ export default function MinistryDashboard({ isSystemRole }: MinistryDashboardPro
 
         <Card>
           <CardHeader className="flex flex-row items-center gap-4">
-            <div className=" bg-green-300/20 dark:bg-green-300/10 p-3 rounded-full">
-              <CalendarCheck className="size-4 text-green-600" aria-hidden="true" />
+            <div className=" bg-blue-100 dark:bg-blue-200/10 p-3 rounded-full">
+              <CalendarCheck className="size-4 text-blue-400" aria-hidden="true" />
             </div>
             <div>
               <CardTitle>Últimos registros</CardTitle>
@@ -434,8 +434,8 @@ export default function MinistryDashboard({ isSystemRole }: MinistryDashboardPro
             key={label}
             to={to}
             className="flex items-center gap-3 rounded-lg border border-border/70
-             bg-card px-4 py-3 text-sm font-medium transition-colors hover:border-green-600
-             dark:hover:bg-green-600/20 hover:bg-green-50/50 hover:text-green-600 focus-visible:ring-2 focus-visible:ring-ring"
+             bg-card px-4 py-3 text-sm font-medium transition-colors hover:border-blue-600
+             dark:hover:bg-blue-600/20 hover:bg-blue-50/50 hover:text-blue-400 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Icon className="size-5" aria-hidden="true" />
             <span>{label}</span>
@@ -452,13 +452,13 @@ export default function MinistryDashboard({ isSystemRole }: MinistryDashboardPro
                 key={to}
                 to={to}
                 className="group animate-rise rounded-2xl border border-border/70 bg-card p-5 transition-all duration-200 hover:-translate-y-0.5
-                 hover:border-green-600 hover:shadow-lg hover:shadow-green-600/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                 hover:border-blue-600 hover:shadow-lg hover:shadow-blue-600/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 style={{ animationDelay: `${index * 70}ms` }}
               >
                 <span className="mb-4 flex size-10 items-center justify-center rounded-xl
-                 bg-green-50 text-green-600 dark:bg-green-600/10 dark:text-green-50
-                 transition-colors group-hover:bg-green-600 group-hover:text-green-50
-                 dark:group-hover:bg-green-600/10 dark:group-hover:text-green-600">
+                 bg-blue-50 text-blue-400 dark:bg-blue-600/10 dark:text-blue-50
+                 transition-colors group-hover:bg-blue-600 group-hover:text-blue-50
+                 dark:group-hover:bg-blue-600/10 dark:group-hover:text-blue-400">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
                 <h4 className="flex items-center gap-1.5 font-semibold">

@@ -27,15 +27,15 @@ export default function RecentRecords({ records, recordsPath, limit = 5 }: Recen
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div className="flex flex-row items-center gap-4">
-          <div className=" bg-green-300/20 dark:bg-green-300/10 p-3 rounded-full">
-            <CalendarClock className="size-4 text-green-600" aria-hidden="true" />
+          <div className=" bg-blue-300/20 dark:bg-blue-300/10 p-3 rounded-full">
+            <CalendarClock className="size-4 text-blue-400" aria-hidden="true" />
           </div>
           <CardTitle>Últimos registros</CardTitle>
         </div>
         <Link
           to={recordsPath}
           title="Ver todos"
-          className="hover:text-green-600 hover:scale-105 transition-all flex items-center gap-1"
+          className="hover:text-blue-400 hover:scale-105 transition-all flex items-center gap-1"
         >
           
           <ArrowRightIcon className="size-4" aria-hidden="true" />

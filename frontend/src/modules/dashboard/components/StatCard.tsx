@@ -6,7 +6,7 @@ import {
   Users2Icon,
   type LucideIcon,
 } from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import type { StatCardData, StatCardIcon } from "../types/dashboard.types"
 
 const ICONS: Record<StatCardIcon, LucideIcon> = {
@@ -22,24 +22,23 @@ export default function StatCard({ label, value, description, icon }: StatCardDa
 
   return (
     <Card>
-      <CardContent className="flex items-center justify-between gap-4 pt-5">
-        <div className="min-w-0">
-          <p className="text-sm text-muted-foreground">{label}</p>
-          <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">
-            {value}
-          </p>
-          {description && (
-            <p className="mt-1 text-xs text-muted-foreground">{description}</p>
-          )}
-        </div>
+      <CardHeader className="flex flex-row gap-4 items-center">
         {Icon && (
           <span
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl
-             bg-green-100 dark:bg-green-200/10 text-green-600"
-            aria-hidden="true"
-          >
-            <Icon className="size-5" />
+            className="flex p-3 rounded-full
+             bg-blue-100 dark:bg-blue-200/10"
+            aria-hidden="true">
+            <Icon className="text-blue-400 size-4" />
           </span>
+        )}
+        <CardTitle>{label}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col px-6">
+        <p className="mt-1 text-5xl font-semibold tracking-tight tabular-nums">
+          {value}
+        </p>
+        {description && (
+          <p className="mt-1 text-xs text-muted-foreground">{description}</p>
         )}
       </CardContent>
     </Card>

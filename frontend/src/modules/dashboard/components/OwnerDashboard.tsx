@@ -61,7 +61,7 @@ const purposeConfig = {
 } satisfies ChartConfig
 
 const evolutionConfig = {
-  guests: { label: "Huéspedes", color: "#15ee39" },
+  guests: { label: "Huéspedes", color: "#1577ee" },
 } satisfies ChartConfig
 
 export default function OwnerDashboard() {
@@ -204,8 +204,8 @@ export default function OwnerDashboard() {
           <section aria-label="Gráficos" className="grid gap-4 xl:grid-cols-2">
             <Card>
               <CardHeader className="flex flex-row items-center gap-4">
-                <div className=" bg-green-300/20 dark:bg-green-300/10 p-3 rounded-full">
-                  <UsersIcon className="text-green-600 size-4" />
+                <div className=" bg-blue-300/20 dark:bg-blue-300/10 p-3 rounded-full">
+                  <UsersIcon className="text-blue-400 size-4" />
                 </div>
                 <div>
                   <CardTitle>Visitantes por semana</CardTitle>
@@ -233,8 +233,8 @@ export default function OwnerDashboard() {
 
             <Card>
               <CardHeader className="flex flex-row items-center gap-4">
-                <div className=" bg-green-300/20 dark:bg-green-300/10 p-3 rounded-full">
-                  <ChartPieIcon className="text-green-600 size-4" />
+                <div className=" bg-blue-300/20 dark:bg-blue-300/10 p-3 rounded-full">
+                  <ChartPieIcon className="text-blue-400 size-4" />
                 </div>
                 <div>
                   <CardTitle>Distribución por motivo del viaje</CardTitle>
@@ -278,8 +278,8 @@ export default function OwnerDashboard() {
 
           <Card>
             <CardHeader className="flex flex-row items-center gap-4">
-              <div className=" bg-green-300/20 dark:bg-green-300/10 p-3 rounded-full">
-                <ChartArea className="text-green-600 size-4" />
+              <div className=" bg-blue-300/20 dark:bg-blue-300/10 p-3 rounded-full">
+                <ChartArea className="text-blue-400 size-4" />
               </div>
               <div>
                 <CardTitle>Evolución diaria de huéspedes</CardTitle>
@@ -294,7 +294,7 @@ export default function OwnerDashboard() {
                     <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
                     <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
                     <ChartTooltip cursor={false} content={<ChartTooltipContent nameKey="guests" />} />
-                    <Area type="monotone" dataKey="guests" stroke="#15ee39" strokeWidth={2} fill="#15ee39" fillOpacity={0.18} activeDot={{ r: 4 }} />
+                    <Area type="monotone" dataKey="guests" stroke="#1577ee" strokeWidth={2} fill="#1577ee" fillOpacity={0.18} activeDot={{ r: 4 }} />
                   </AreaChart>
                 </ChartContainer>
               ) : (
