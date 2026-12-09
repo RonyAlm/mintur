@@ -50,8 +50,8 @@ const columnOrder = [
 type AccommodationExportColumn = (typeof columnOrder)[number]
 
 const PAGE_MARGIN = 14
-const GREEN_HEADER: [number, number, number] = [22, 163, 74]
-const GREEN_TEXT: [number, number, number] = [22, 101, 52]
+const BLUE_HEADER: [number, number, number] = [37, 99, 235]
+const BLUE_TEXT: [number, number, number] = [30, 64, 175]
 
 export interface ExportAccommodationsPdfOptions {
   title?: string
@@ -98,7 +98,7 @@ export function exportAccommodationsToPdf(
 
   doc.setFont("helvetica", "bold")
   doc.setFontSize(16)
-  doc.setTextColor(GREEN_TEXT[0], GREEN_TEXT[1], GREEN_TEXT[2])
+  doc.setTextColor(BLUE_TEXT[0], BLUE_TEXT[1], BLUE_TEXT[2])
   doc.text(title, marginX, 20)
 
   doc.setFont("helvetica", "normal")
@@ -118,7 +118,7 @@ export function exportAccommodationsToPdf(
       columns.map((column) => cellValue(item, column)),
     ),
     theme: "grid",
-    headStyles: { fillColor: GREEN_HEADER, textColor: 255, fontStyle: "bold" },
+    headStyles: { fillColor: BLUE_HEADER, textColor: 255, fontStyle: "bold" },
     styles: { fontSize: 8, cellPadding: 2 },
     margin: { left: marginX, right: marginX },
   })

@@ -165,14 +165,14 @@ export default function OrganizationStatisticsPage({ view = "reports" }: Organiz
           </label>
          
           <div className="flex gap-2">
-            <Button className="bg-transparent hover:bg-green-600/10 hover:border-green-300
+            <Button className="bg-transparent hover:bg-blue-600/10 hover:border-blue-300
              p-4 cursor-pointer" variant="outline" size="lg" onClick={() => void loadAccommodations()}>
               Recargar
               <RefreshCwIcon className="ml-2 size-4" aria-hidden="true" />
             </Button>
             {canCreate && 
               <Button 
-              className="p-4 bg-green-600 hover:bg-green-700 cursor-pointer"
+              className="p-4 text-blue-50 bg-blue-600 hover:bg-blue-700 cursor-pointer"
               size="lg"
               onClick={() => createFormRef.current?.openCreate()}>
                 Nueva Estadística

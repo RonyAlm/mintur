@@ -35,8 +35,8 @@ interface ChartDatum {
 type PdfDoc = jsPDF & { lastAutoTable?: { finalY: number } }
 
 const PAGE_MARGIN = 14
-const GREEN_HEADER: Rgb = [22, 163, 74]
-const GREEN_TEXT: Rgb = [22, 101, 52]
+const BLUE_HEADER: Rgb = [37, 99, 235]
+const BLUE_TEXT: Rgb = [30, 64, 175]
 
 const chartColors: Rgb[] = [
   [37, 99, 235], [6, 182, 212], [16, 185, 129], [245, 158, 11],
@@ -294,7 +294,7 @@ export function exportAccommodationStatisticsToPdf(
     ensureSpace(18)
     doc.setFont("helvetica", "bold")
     doc.setFontSize(12)
-    doc.setTextColor(GREEN_TEXT[0], GREEN_TEXT[1], GREEN_TEXT[2])
+    doc.setTextColor(BLUE_TEXT[0], BLUE_TEXT[1], BLUE_TEXT[2])
     doc.text(sectionTitle, marginX, cursorY)
     cursorY += 7
     doc.setFont("helvetica", "normal")
@@ -310,7 +310,7 @@ export function exportAccommodationStatisticsToPdf(
       head: [head],
       body,
       theme: "grid",
-      headStyles: { fillColor: GREEN_HEADER, textColor: 255, fontStyle: "bold" },
+      headStyles: { fillColor: BLUE_HEADER, textColor: 255, fontStyle: "bold" },
       styles: { fontSize: 9, cellPadding: 2.5 },
     })
     cursorY = (doc.lastAutoTable?.finalY ?? cursorY) + 10
@@ -327,7 +327,7 @@ export function exportAccommodationStatisticsToPdf(
   // ── Encabezado ────────────────────────────────────────────────────────────
   doc.setFont("helvetica", "bold")
   doc.setFontSize(18)
-  doc.setTextColor(GREEN_TEXT[0], GREEN_TEXT[1], GREEN_TEXT[2])
+  doc.setTextColor(BLUE_TEXT[0], BLUE_TEXT[1], BLUE_TEXT[2])
   doc.text(title, marginX, cursorY)
   cursorY += 8
 
@@ -403,7 +403,7 @@ export function exportAccommodationStatisticsToPdf(
         y: cursorY,
         width: contentWidth,
         height: 50,
-        color: [21, 238, 57],
+        color: [21, 119, 238],
       })
       cursorY += 55
       drawTable(

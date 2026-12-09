@@ -104,7 +104,7 @@ export default function SystemAccommodationStatisticsPage({
 
   return <main className="mx-auto w-full max-w-7xl space-y-6">
     <header className="space-y-2">
-      <h1 className="text-3xl font-semibold tracking-tight text-green-600">{title}</h1>
+      <h1 className="text-3xl font-semibold tracking-tight text-blue-950/95 dark:text-blue-100">{title}</h1>
       <p className="text-sm text-muted-foreground">
         {supportsAllScope
           ? "Consulta las estadísticas de todos los alojamientos o selecciona uno en particular."
@@ -151,7 +151,7 @@ export default function SystemAccommodationStatisticsPage({
           }}
         />
         {view === "reports" && allSummaryQuery.data && <Button type="button" size="sm"
-          className="h-10 cursor-pointer uppercase text-green-950 bg-green-400 p-4 hover:bg-green-600 hover:text-white"
+          className="h-10 cursor-pointer uppercase text-blue-950 bg-blue-400 p-4 hover:bg-blue-600 hover:text-white"
           onClick={handleExportAll}>
           <FileDownIcon className="mr-2 size-4" />
           Exportar PDF

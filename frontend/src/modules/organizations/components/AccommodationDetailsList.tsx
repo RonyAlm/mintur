@@ -31,7 +31,7 @@ function AccommodationInfoRow({
         <div className="min-w-0 flex-1 sm:flex sm:items-center sm:justify-between sm:gap-3">
           <dt className="text-sm text-muted-foreground">{label}</dt>
           <dd className="truncate text-sm font-semibold text-foreground">
-            <a className="hover:underline hover:text-green-600" target="_blank" rel="noopener noreferrer" href={link}>{value ?? "No especificado"}</a>
+            <a className="hover:underline hover:text-blue-400" target="_blank" rel="noopener noreferrer" href={link}>{value ?? "No especificado"}</a>
           </dd>
         </div>
       </div>
