@@ -84,7 +84,7 @@ export function AppSidebar() {
         item.url === "/" ? pathname === "/" : pathname.startsWith(item.url)
 
       return (
-        <SidebarMenuItem className="mb-2 rounded-lg hover:bg-green-500" key={item.url}>
+        <SidebarMenuItem className="mb-2 rounded-lg hover:bg-blue-500" key={item.url}>
           <SidebarMenuButton
             isActive={isActive}
             tooltip={item.title}

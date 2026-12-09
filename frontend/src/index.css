@@ -141,7 +141,7 @@
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.708 0 0);
 
-    --grow: #00ff001f;
+    --grow: #158dfd23;
 }
 
 .dark {
@@ -237,14 +237,14 @@
 
     .bg-pattern-color {
     background:
-    radial-gradient(60% 55% at 0% 0%, #00ff001f, transparent 70%),
+    radial-gradient(60% 55% at 0% 0%, #158dfd23, transparent 70%),
     /* radial-gradient(45% 40% at 100% 0%, var(--glow), transparent 70%), */
     linear-gradient(160deg, transparent, transparent 55%, transparent);
     }
 
     .bg-pattern-color-2 {
     background:
-    radial-gradient(55% 60% at 100% 0%, #00ff001f, transparent 85%),
+    radial-gradient(55% 60% at 100% 0%, #158dfd23, transparent 85%),
     linear-gradient(160deg, transparent, transparent 55%, transparent);
     }
 
