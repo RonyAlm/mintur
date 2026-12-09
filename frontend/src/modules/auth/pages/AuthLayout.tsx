@@ -34,7 +34,7 @@ const AuthLayout = () => {
       <main
         id="auth-content"
         className="relative flex flex-1 items-center justify-center overflow-hidden px-4
-         border border-green-100 rounded-2xl bg-pattern-color">
+         border border-blue-100 rounded-2xl bg-pattern-color">
     
         {/* Elegir el tema también desde el acceso, sin sesión iniciada */}
         <div className="absolute top-4 right-4 z-10">
@@ -49,7 +49,7 @@ const AuthLayout = () => {
       <aside className="relative hidden w-full max-w-[50%] flex-col justify-between overflow-hidden rounded-2xl
        bg-[url('@/assets/img/img-banado.avif')] bg-cover bg-center bg-no-repeat text-left p-6 text-white lg:flex xl:max-w-2xl">
 
-         <div className="absolute inset-0 bg-green-700/50 dark:bg-green-900/50"></div>
+         <div className="absolute inset-0 bg-blue-600/40 dark:bg-blue-900/50"></div>
 
         <div className="relative flex items-center justify-between gap-4">
           

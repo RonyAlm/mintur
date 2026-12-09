@@ -10,8 +10,8 @@ import {
   CardHeader,
 } from "@/components/ui/card"
 import InputForm from "@/components/ui/InputForm"
-import logoOscuro from "@/assets/img/M-Turismo-negro.png"
-import logoClaro from "@/assets/img/M-Turismo-blanco.png"
+import logoOscuro from "@/assets/img/sudatur.png"
+import logoClaro from "@/assets/img/sudatur-claro.png"
 import { useAuth } from "@/modules/auth/hooks/useAuth"
 import { formLoginSchema, type FormLoginValues } from "@/models/form.model"
 
@@ -41,19 +41,19 @@ const LoginForm = () => {
         <img
           src={logoOscuro}
           alt="Ministerio de Turismo de Formosa"
-          className="h-10 mt-6 w-auto dark:hidden"
+          className="h-14 mt-6 w-auto dark:hidden"
         />
         {/* En tema oscuro la tarjeta es oscura: se usa la versión clara */}
         <img
           src={logoClaro}
-          alt=""
+          alt="Sudatur"
           aria-hidden="true"
-          className="hidden h-10 mt-4 w-auto dark:block"
+          className="hidden h-14 mt-4 w-auto dark:block"
         />
-        <p className="text-[0.7rem] font-medium tracking-[0.25em] text-primary uppercase">
-          Plataforma Mintur
-        </p>
-        <h1 className="text-center text-2xl font-semibold">
+        {/* <p className="text-xs font-medium tracking-[0.25em] text-primary uppercase">
+          Sistema Único de Datos Turísticos
+        </p> */}
+        <h1 className="mt-4 text-center text-2xl font-semibold">
           Inicia sesión con tu cuenta
         </h1>
       </CardHeader>
@@ -98,7 +98,8 @@ const LoginForm = () => {
           <Button
             type="submit"
             disabled={loading}
-            className="mt-1 h-10 w-full text-base font-semibold bg-green-700 hover:bg-green-600 dark:bg-green-600 dark:hover:bg-green-500"
+            className="mt-1 h-10 w-full text-base font-semibold cursor-pointer
+             bg-blue-400 hover:bg-blue-500 dark:bg-blue-600 dark:hover:bg-blue-500 dark:text-amber-50"
           >
             {loading && <Loader2Icon className="animate-spin" aria-hidden="true" />}
             {loading ? "Iniciando sesión…" : "Iniciar sesión"}
