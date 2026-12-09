@@ -37,12 +37,19 @@ import { cn } from "@/lib/utils"
 import { useMyOrganizationMemberships } from "@/modules/organizations/hooks/useMyOrganizationMemberships"
 import { useStatisticsPermissions } from "@/modules/accommodations/hooks/useStatisticsPermissions"
 import estrellita from "@/assets/img/sudatur-logo.png"
+import sudaturDark from "@/assets/img/sudatur-claro-letra.png"
+import sudaturLight from "@/assets/img/sudatur-letra.png"
 
 interface NavItem {
   title: string
   url: string
   icon: LucideIcon
 }
+
+const activeMenuButtonClass =
+  "bg-blue-50 font-semibold text-blue-600 hover:bg-blue-50 hover:text-blue-600 dark:bg-blue-950/50 dark:text-blue-400 dark:hover:bg-blue-950/50 dark:hover:text-blue-400 data-[active]:bg-blue-50 data-[active]:text-blue-600 dark:data-[active]:bg-blue-950/50 dark:data-[active]:text-blue-400 [&>svg]:text-blue-600 dark:[&>svg]:text-blue-400 data-[active]:[&>svg]:text-blue-600 dark:data-[active]:[&>svg]:text-blue-400"
+const activeMenuItemClass =
+  "before:absolute before:-left-2 before:top-1/2 before:h-6 before:w-1 before:-translate-y-1/2 before:rounded-r-full before:bg-blue-600 dark:before:bg-blue-400"
 
 export function AppSidebar() {
   const { logout, user } = useAuth()
@@ -84,12 +91,21 @@ export function AppSidebar() {
         item.url === "/" ? pathname === "/" : pathname.startsWith(item.url)
 
       return (
-        <SidebarMenuItem className="mb-2 rounded-lg hover:bg-blue-500" key={item.url}>
+        <SidebarMenuItem
+          className={cn(
+            "relative mb-1 rounded-lg",
+            isActive && activeMenuItemClass,
+          )}
+          key={item.url}
+        >
           <SidebarMenuButton
             isActive={isActive}
             tooltip={item.title}
             aria-current={isActive ? "page" : undefined}
-            className={cn(isActive && "font-medium")}
+            className={cn(
+              "h-10 rounded-lg px-3",
+              isActive && activeMenuButtonClass,
+            )}
             render={<Link to={item.url} />}
           >
             <item.icon aria-hidden="true" />
@@ -106,20 +122,32 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<Link to="/" />}>
-              <div className="flex aspect-square size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-sidebar-accent">
+              <div className="flex aspect-square size-10 shrink-0 items-center justify-center overflow-hidden rounded-full">
                 <img
                   src={estrellita}
                   alt=""
                   aria-hidden="true"
-                  className="size-5 object-contain invert dark:invert-0"
+                  className="size-10 object-contain"
                 />
               </div>
 
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">SUDaTur</span>
+              <div className="flex border-l-2 pl-4 items-center leading-tight">
+                {/* <span className="truncate font-semibold">SUDaTur</span>
                 <span className="truncate text-xs opacity-70">
                   Sistema de Datos Turísticos
-                </span>
+                </span> */}
+                 <img
+                  src={sudaturDark}
+                  alt="SUDatur"
+                  aria-hidden="true"
+                  className="size-20 object-contain hidden dark:block"
+                />
+                <img
+                  src={sudaturLight}
+                  alt="SUDatur"
+                  aria-hidden="true"
+                  className="size-20 object-contain dark:hidden"
+                />
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -133,22 +161,35 @@ export function AppSidebar() {
           <SidebarGroupContent className="">
             <SidebarMenu className="">{renderItems(mainItems)}</SidebarMenu>
             {hasSystemAccommodationStatistics && <SidebarMenu>
-              <SidebarMenuItem>
+              <SidebarMenuItem className={cn(
+                "relative rounded-lg",
+                pathname.startsWith("/alojamientos") && pathname !== "/alojamientos" && activeMenuItemClass,
+              )}>
                 <SidebarMenuButton
-                  isActive={pathname.startsWith("/alojamientos")}
+                  isActive={pathname.startsWith("/alojamientos") && pathname !== "/alojamientos"}
                   tooltip="Alojamientos"
                   aria-expanded={accommodationsOpen}
                   onClick={() => setAccommodationsOpen((open) => !open)}
+                  className={cn(
+                    "h-10 rounded-lg px-3",
+                    pathname.startsWith("/alojamientos") && pathname !== "/alojamientos" && activeMenuButtonClass,
+                  )}
                 >
                   <Building2Icon aria-hidden="true" />
                   <span>Alojamientos</span>
                   <ChevronDownIcon className={cn("ml-auto transition-transform", accommodationsOpen && "rotate-180")} aria-hidden="true" />
                 </SidebarMenuButton>
                 {accommodationsOpen && <SidebarMenuSub>
-                  <SidebarMenuSubItem>
+                  <SidebarMenuSubItem className={cn(
+                    "relative rounded-md",
+                    pathname === "/alojamientos" && activeMenuItemClass,
+                  )}>
                     <SidebarMenuSubButton
                       isActive={pathname === "/alojamientos"}
                       render={<Link to="/alojamientos" />}
+                      className={cn(
+                        pathname === "/alojamientos" && activeMenuButtonClass,
+                      )}
                     >
                       <Table2Icon aria-hidden="true" />
                       <span>Todos</span>
@@ -159,6 +200,9 @@ export function AppSidebar() {
                       isActive={pathname.startsWith("/alojamientos/estadisticas")}
                       aria-expanded={accommodationStatisticsOpen}
                       onClick={() => setAccommodationStatisticsOpen((open) => !open)}
+                      className={cn(
+                        pathname.startsWith("/alojamientos/estadisticas") && activeMenuButtonClass,
+                      )}
                     >
                       <BarChart3Icon aria-hidden="true" />
                       <span>Estadísticas</span>
@@ -166,18 +210,24 @@ export function AppSidebar() {
                     </SidebarMenuSubButton>
                     {accommodationStatisticsOpen && <SidebarMenuSub>
                       <SidebarMenuSubItem>
-                        <SidebarMenuSubButton
-                          isActive={pathname.startsWith("/alojamientos/estadisticas/registros")}
-                          render={<Link to="/alojamientos/estadisticas/registros" />}
+                      <SidebarMenuSubButton
+                        isActive={pathname.startsWith("/alojamientos/estadisticas/registros")}
+                        render={<Link to="/alojamientos/estadisticas/registros" />}
+                        className={cn(
+                          pathname.startsWith("/alojamientos/estadisticas/registros") && activeMenuButtonClass,
+                        )}
                         >
 
                           <span>Registros diarios</span>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                       <SidebarMenuSubItem>
-                        <SidebarMenuSubButton
-                          isActive={pathname === "/alojamientos/estadisticas/reportes"}
-                          render={<Link to="/alojamientos/estadisticas/reportes" />}
+                      <SidebarMenuSubButton
+                        isActive={pathname === "/alojamientos/estadisticas/reportes"}
+                        render={<Link to="/alojamientos/estadisticas/reportes" />}
+                        className={cn(
+                          pathname === "/alojamientos/estadisticas/reportes" && activeMenuButtonClass,
+                        )}
                         >
 
                           <span>Reportes</span>
@@ -189,12 +239,16 @@ export function AppSidebar() {
               </SidebarMenuItem>
             </SidebarMenu>}
             {canSeeStatistics && !hasSystemAccommodationStatistics && <SidebarMenu>
-              <SidebarMenuItem>
+              <SidebarMenuItem className={cn("relative rounded-lg", (pathname.startsWith("/estadisticas") || pathname === "/reportes") && activeMenuItemClass)}>
                 <SidebarMenuButton
                   isActive={pathname.startsWith("/estadisticas") || pathname === "/reportes"}
                   tooltip="Estadísticas"
                   aria-expanded={statisticsOpen}
                   onClick={() => setStatisticsOpen((open) => !open)}
+                  className={cn(
+                    "h-10 rounded-lg px-3",
+                    (pathname.startsWith("/estadisticas") || pathname === "/reportes") && activeMenuButtonClass,
+                  )}
                 >
                   <BarChart3Icon aria-hidden="true" />
                   <span>Estadísticas</span>
@@ -204,7 +258,8 @@ export function AppSidebar() {
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
                       isActive={pathname === "/estadisticas/carga-diaria"}
-                      render={<Link to="/estadisticas/carga-diaria" />}>
+                      render={<Link to="/estadisticas/carga-diaria" />}
+                      className={cn(pathname === "/estadisticas/carga-diaria" && activeMenuButtonClass)}>
                       <CalendarPlusIcon aria-hidden="true" />
                       <span>Carga diaria</span>
                     </SidebarMenuSubButton>
@@ -212,7 +267,10 @@ export function AppSidebar() {
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
                       isActive={pathname.startsWith("/estadisticas/registros") || pathname.startsWith("/estadisticas/mis-registros")}
-                      render={<Link to="/estadisticas/registros" />}>
+                      render={<Link to="/estadisticas/registros" />}
+                      className={cn(
+                        (pathname.startsWith("/estadisticas/registros") || pathname.startsWith("/estadisticas/mis-registros")) && activeMenuButtonClass,
+                      )}>
                       <CalendarCheckIcon aria-hidden="true" />
                       <span>Registros</span>
                     </SidebarMenuSubButton>
@@ -220,7 +278,10 @@ export function AppSidebar() {
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
                       isActive={pathname === "/estadisticas/reportes" || pathname === "/reportes"}
-                      render={<Link to="/estadisticas/reportes" />}>
+                      render={<Link to="/estadisticas/reportes" />}
+                      className={cn(
+                        (pathname === "/estadisticas/reportes" || pathname === "/reportes") && activeMenuButtonClass,
+                      )}>
                       <FileChartPieIcon aria-hidden="true" />
                       <span>Reportes</span>
                     </SidebarMenuSubButton>
@@ -239,12 +300,16 @@ export function AppSidebar() {
             <SidebarGroupContent>
               {(canSeeUsers || canSeeRoles) && (
                 <SidebarMenu>
-                  <SidebarMenuItem>
+                  <SidebarMenuItem className={cn("relative rounded-lg", (pathname.startsWith("/usuarios") || pathname.startsWith("/roles")) && activeMenuItemClass)}>
                     <SidebarMenuButton
-                      // isActive={pathname.startsWith("/usuarios") || pathname.startsWith("/roles")}
+                      isActive={pathname.startsWith("/usuarios") || pathname.startsWith("/roles")}
                       tooltip="Usuarios"
                       aria-expanded={usersOpen}
                       onClick={() => setUsersOpen((open) => !open)}
+                      className={cn(
+                        "h-10 rounded-lg px-3",
+                        (pathname.startsWith("/usuarios") || pathname.startsWith("/roles")) && activeMenuButtonClass,
+                      )}
                     >
                       <UsersIcon aria-hidden="true" />
                       <span>Sistema</span>
@@ -255,13 +320,18 @@ export function AppSidebar() {
                         {canSeeUsers &&
                           <SidebarMenuSubItem>
                             <SidebarMenuSubButton
-                              isActive={pathname.startsWith("/usuarios")} render={<Link to="/usuarios" />}>
+                              isActive={pathname.startsWith("/usuarios")}
+                              render={<Link to="/usuarios" />}
+                              className={cn(pathname.startsWith("/usuarios") && activeMenuButtonClass)}>
                               <UsersIcon className="" aria-hidden="true" /><span>Usuarios</span>
                             </SidebarMenuSubButton>
                           </SidebarMenuSubItem>}
                         {canSeeRoles &&
                           <SidebarMenuSubItem>
-                            <SidebarMenuSubButton isActive={pathname.startsWith("/roles")} render={<Link to="/roles" />}>
+                            <SidebarMenuSubButton
+                              isActive={pathname.startsWith("/roles")}
+                              render={<Link to="/roles" />}
+                              className={cn(pathname.startsWith("/roles") && activeMenuButtonClass)}>
                               <ShieldCheckIcon className="" aria-hidden="true" /><span>Roles y permisos</span>
                             </SidebarMenuSubButton>
                           </SidebarMenuSubItem>}
@@ -271,9 +341,13 @@ export function AppSidebar() {
                 </SidebarMenu>
               )}
               <SidebarMenu>
-                <SidebarMenuItem>
+                <SidebarMenuItem className={cn("relative rounded-lg", (pathname === "/perfil" || pathname === "/perfil/cambiar-password") && activeMenuItemClass)}>
                   <SidebarMenuButton 
                     isActive={pathname === "/perfil" ||  pathname === "/perfil/cambiar-password" } 
+                    className={cn(
+                      "h-10 rounded-lg px-3",
+                      (pathname === "/perfil" || pathname === "/perfil/cambiar-password") && activeMenuButtonClass,
+                    )}
                     render={<Link to="/perfil" />}>
                     <SettingsIcon aria-hidden="true" />
                     <span>Configuración</span>

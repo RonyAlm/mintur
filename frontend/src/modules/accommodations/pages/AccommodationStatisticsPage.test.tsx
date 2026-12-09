@@ -17,6 +17,7 @@ import { toast } from "sonner"
 vi.mock("../api/accommodation-statistics.api", () => ({
   accommodationStatisticsApi: {
     listByAccommodation: vi.fn(),
+    listMemberAccommodations: vi.fn(),
     getDailyStatistic: vi.fn(),
     getSummary: vi.fn(),
     createDailyStatistic: vi.fn(),
@@ -134,6 +135,7 @@ describe("AccommodationStatisticsPage", () => {
       locality: "Formosa",
       organization: { id: "org-1", name: "Hotel Central", description: "Alojamiento céntrico." },
     } as never)
+    vi.mocked(accommodationStatisticsApi.listMemberAccommodations).mockResolvedValue([])
   })
 
   afterEach(cleanup)
@@ -371,8 +373,32 @@ describe("AccommodationStatisticsPage", () => {
     expect(await screen.findByText("Evolución diaria de huéspedes")).toBeInTheDocument()
     expect(await screen.findByText("Huéspedes por rango de edad")).toBeInTheDocument()
     expect(screen.getByText("Huéspedes por motivo del viaje")).toBeInTheDocument()
-    expect(screen.getByText("Huéspedes por procedencia")).toBeInTheDocument()
+    expect(screen.getByText("Procedencia de los huéspedes")).toBeInTheDocument()
     expect(screen.getByText("Turismo").parentElement?.querySelector("[aria-hidden='true']")).toHaveStyle({ backgroundColor: "rgb(37, 99, 235)" })
+  })
+
+  it("exports reports as PDF for organization members without accommodations:read", async () => {
+    vi.mocked(accommodationStatisticsApi.listMemberAccommodations).mockResolvedValue([
+      {
+        id: "stay-1",
+        locality: "Formosa",
+        organization: { id: "org-1", name: "Hotel Central", description: "Alojamiento céntrico." },
+      },
+    ] as never)
+    vi.mocked(accommodationsApi.getById).mockRejectedValue(new Error("Forbidden"))
+    renderPage(["accommodation-statistics:read"], "reports", { memberRole: "OPERATOR", isSystemRole: false })
+
+    await screen.findByText("Evolución diaria de huéspedes")
+    fireEvent.click(screen.getByRole("button", { name: "Exportar PDF" }))
+
+    await waitFor(() => expect(exportMock).toHaveBeenCalledWith(
+      summary,
+      records,
+      expect.objectContaining({
+        accommodation: { name: "Hotel Central", description: "Alojamiento céntrico.", locality: "Formosa" },
+      }),
+    ))
+    expect(toast.error).not.toHaveBeenCalled()
   })
 
   it("exports the reports as PDF from the reports view", async () => {

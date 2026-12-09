@@ -8,6 +8,7 @@ import {
   buildWeeklyGuests,
   computeLoadAlerts,
   countDistinctOrigins,
+  formatOccupancyPercentage,
   getMinistryPeriodRange,
   getPreviousPeriodRange,
   resolveDashboardVariant,
@@ -165,5 +166,17 @@ describe("buildComparison", () => {
 
   it("returns null percentage when previous is zero", () => {
     expect(buildComparison(80, 0)).toEqual({ current: 80, previous: 0, delta: 80, deltaPercent: null })
+  })
+})
+
+describe("formatOccupancyPercentage", () => {
+  it("formats a percentage with es-AR locale and one fraction digit", () => {
+    expect(formatOccupancyPercentage(62.5)).toBe("62,5%")
+    expect(formatOccupancyPercentage(37)).toBe("37%")
+  })
+
+  it("returns a placeholder when the value is null or undefined", () => {
+    expect(formatOccupancyPercentage(null)).toBe("---")
+    expect(formatOccupancyPercentage(undefined)).toBe("---")
   })
 })

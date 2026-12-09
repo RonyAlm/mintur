@@ -21,8 +21,33 @@ import type { AccommodationDailyStatistic } from "../types/accommodation-statist
 import { exportAccommodationStatisticsToPdf } from "../utils/exportStatisticsPdf"
 import { getMonthRange, getWeekRange, getYearRange, toDateInputValue } from "../utils/statisticsPeriods"
 import { accommodationsApi } from "../api/accommodations.api"
+import { accommodationStatisticsApi } from "../api/accommodation-statistics.api"
+import type { Accommodation } from "../types/accommodation.types"
 
 const RECORDS_PER_PAGE = 10
+
+/**
+ * Resuelve el alojamiento para exportar el PDF.
+ *
+ * Los miembros de una organización solo tienen `accommodation-statistics:*` y no
+ * `accommodations:read`, por lo que `GET /accommodations/:id` les devuelve 403.
+ * Preferimos el endpoint de miembros y caemos a `getById` para usuarios de sistema.
+ */
+async function resolveAccommodationForExport(accommodationId: string): Promise<Accommodation | null> {
+  try {
+    const memberAccommodations = await accommodationStatisticsApi.listMemberAccommodations()
+    const match = memberAccommodations.find(({ id }) => id === accommodationId)
+    if (match) return match
+  } catch {
+    // sigue al fallback
+  }
+
+  try {
+    return await accommodationsApi.getById(accommodationId)
+  } catch {
+    return null
+  }
+}
 
 function formatConfirmationDate(value: string) {
   return new Date(`${value.slice(0, 10)}T00:00:00`).toLocaleDateString("es-AR", {
@@ -115,7 +140,11 @@ const AccommodationStatisticsPage = forwardRef<AccommodationStatisticsPageHandle
     const handleExport = async () => {
       if (!summary) return
       try {
-        const accommodation = await accommodationsApi.getById(id)
+        const accommodation = await resolveAccommodationForExport(id)
+        if (!accommodation) {
+          toast.error("No se pudo obtener la información del alojamiento para exportar el reporte.")
+          return
+        }
         exportAccommodationStatisticsToPdf(summary, records, {
           range,
           title: "Reporte de estadísticas",

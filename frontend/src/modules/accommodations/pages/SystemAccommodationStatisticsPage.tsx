@@ -112,7 +112,7 @@ export default function SystemAccommodationStatisticsPage({
       </p>
     </header>
 
-    <div className="flex flex-wrap items-end gap-4">
+    <div className="flex justify-between flex-wrap items-end gap-4">
       <label className="grid max-w-xl flex-1 gap-2 text-sm font-medium">
         Alojamiento
         <Select value={selectedId} onValueChange={handleAccommodationChange}>
@@ -138,7 +138,8 @@ export default function SystemAccommodationStatisticsPage({
         </Select>
       </label>
 
-      {supportsAllScope && selectedId === "all" && <div className="flex flex-wrap items-end gap-3">
+      {supportsAllScope && selectedId === "all" 
+        && <div className="flex items-end flex-wrap gap-4">
         <AccommodationStatisticsPeriodFilters
           showPeriodFilters
           periodFilterLabel="Filtrar reportes por período"
@@ -150,10 +151,11 @@ export default function SystemAccommodationStatisticsPage({
             setRange(nextRange)
           }}
         />
-        {view === "reports" && allSummaryQuery.data && <Button type="button" size="sm"
-          className="h-10 cursor-pointer uppercase text-blue-950 bg-blue-400 p-4 hover:bg-blue-600 hover:text-white"
+        {view === "reports" && allSummaryQuery.data && 
+        <Button type="button" size="lg"
+          className="w-full sm:w-fit cursor-pointer uppercase text-blue-950 bg-blue-400 p-4 hover:bg-blue-600 hover:text-white transition-colors"
           onClick={handleExportAll}>
-          <FileDownIcon className="mr-2 size-4" />
+          <FileDownIcon className="size-4" />
           Exportar PDF
         </Button>}
       </div>}

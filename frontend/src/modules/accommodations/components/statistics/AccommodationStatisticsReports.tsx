@@ -31,7 +31,7 @@ function SummaryCard({ title, value, description, icon }
 
   }
 
-  return <Card>
+  return <Card className="flex-1">
     <CardHeader className="flex flex-row gap-4 items-center">
       <div className="">
         <IconCard className="text-blue-400 size-4" />
@@ -39,7 +39,7 @@ function SummaryCard({ title, value, description, icon }
       <CardTitle className="text-sm leading-5 font-medium text-muted-foreground">{title}
       </CardTitle>
     </CardHeader>
-    <CardContent className="pl-8">
+    <CardContent className="pl-4">
       <div className="text-4xl font-semibold tracking-tight">{value}</div>
       <p className="mt-1 text-xs text-muted-foreground">{description}</p>
     </CardContent>
@@ -74,7 +74,8 @@ export default function AccommodationStatisticsReports({ summary, records, showO
     }))
 
   return <>
-    <section className="grid gap-4 sm:grid-cols-4" aria-label="Resumen">
+  {/* grid gap-4 sm:grid-cols-4 */}
+    <section className="flex flex-wrap gap-4 justify-between" aria-label="Resumen">
       <SummaryCard title="Huéspedes registrados" icon="users"
         value={summary.totalGuests.toLocaleString("es-AR")}
         description="Total para el período seleccionado" />
@@ -143,7 +144,7 @@ export default function AccommodationStatisticsReports({ summary, records, showO
           </div>
           <CardTitle>Huéspedes por rango de edad</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pl-0">
           {chartData.length ?
             <ChartContainer config={chartConfig} className="h-64 w-full">
               <BarChart accessibilityLayer data={chartData}
@@ -187,13 +188,13 @@ export default function AccommodationStatisticsReports({ summary, records, showO
         </div>
         <CardTitle>Procedencia de los huéspedes</CardTitle>
       </CardHeader>
-      <CardContent className="px-8 mb-6">
+      <CardContent className="px-2 md:px-8 mb-6">
         {originChartData.length > 0 &&
           <section aria-label="Gráfico de huéspedes por procedencia"
             className="mb-6">
-            <h3 className="mb-4 text-sm">Huéspedes por procedencia</h3>
+            {/* <h3 className="mb-4 text-center text-sm">Huéspedes por procedencia</h3> */}
             <ChartContainer config={chartConfig}
-              className="h-fit max-h-120 w-full">
+              className="h-120 md:h-fit md:max-h-120 w-full">
               <BarChart accessibilityLayer layout="vertical"
                 data={originChartData} margin={{ left: 0, bottom: 0, right: 16 }}>
                 <CartesianGrid horizontal={false} />
@@ -210,7 +211,8 @@ export default function AccommodationStatisticsReports({ summary, records, showO
             </ChartContainer>
           </section>}
         {summary.origins.length ?
-          <Table aria-label="Procedencia de los huéspedes" className="border border-blue-100 dark:border-blue-900/40 mt-4">
+          <Table aria-label="Procedencia de los huéspedes"
+           className="rounded-2xl border border-blue-100 dark:border-blue-900/40 mt-4">
             <TableHeader className="bg-blue-100 dark:bg-blue-900/40">
               <TableRow>
                 <TableHead>Procedencia</TableHead>

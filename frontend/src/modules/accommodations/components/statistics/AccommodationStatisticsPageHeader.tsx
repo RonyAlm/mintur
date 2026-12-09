@@ -58,7 +58,7 @@ export default function AccommodationStatisticsPageHeader({
       { entryOnly &&
         canCreate &&
         showCreateAction
-        ? <Button className="cursor-pointer text-blue-50 bg-blue-600 p-4 hover:bg-blue-700"
+        ? <Button className="cursor-pointer text-blue-950 bg-blue-600 p-4 hover:bg-blue-700"
           size="lg" onClick={onCreate}>
           Nueva Estadística
           <PlusIcon className="ml-2 size-6" />
@@ -74,7 +74,7 @@ export default function AccommodationStatisticsPageHeader({
           {showExportAction &&
             onExport &&
             <Button type="button" size="sm"
-              className="h-9 cursor-pointer uppercase text-blue-950 bg-blue-400 p-4 hover:bg-blue-600 hover:text-white"
+              className="h-9 cursor-pointer uppercase text-blue-950 bg-blue-500 p-4 hover:bg-blue-600 hover:text-white transition-colors"
               onClick={onExport}>
               <FileDownIcon className="mr-2 size-4" />
               Exportar PDF

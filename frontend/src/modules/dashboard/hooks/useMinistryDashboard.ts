@@ -178,6 +178,8 @@ export function useMinistryDashboard(isSystemRole = false) {
     summary,
     visitantes: summary?.totalGuests ?? 0,
     cargasRegistradas: summary?.totalRecords ?? 0,
+    capacityOccupancyPercentage: summary?.capacityOccupancyPercentage ?? null,
+    roomsOccupancyPercentage: summary?.roomsOccupancyPercentage ?? null,
     alojamientosActivos,
     loadStatus: {
       total: alojamientosActivos,

@@ -47,6 +47,7 @@ import MinistryPeriodFilters from "./MinistryPeriodFilters"
 import NotificationsMenu from "./NotificationsMenu"
 import StatCard from "./StatCard"
 import { useMinistryDashboard } from "../hooks/useMinistryDashboard"
+import { formatOccupancyPercentage } from "../utils/dashboard.utils"
 
 interface ModuleCard {
   title: string
@@ -96,6 +97,8 @@ export default function MinistryDashboard({ isSystemRole }: MinistryDashboardPro
     visitantes,
     cargasRegistradas,
     alojamientosActivos,
+    capacityOccupancyPercentage,
+    roomsOccupancyPercentage,
     loadStatus,
     dailyEvolution,
     motives,
@@ -157,13 +160,13 @@ export default function MinistryDashboard({ isSystemRole }: MinistryDashboardPro
       )}
 
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Skeleton className="h-28" />
-          <Skeleton className="h-28" />
-          <Skeleton className="h-28" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {Array.from({ length: isSystemRole ? 5 : 3 }).map((_, index) => (
+            <Skeleton key={index} className="h-28" />
+          ))}
         </div>
       ) : (
-        <section aria-label="Indicadores principales" className="grid gap-4 sm:grid-cols-3">
+        <section aria-label="Indicadores principales" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <StatCard
             label="Visitantes"
             value={visitantes.toLocaleString("es-AR")}
@@ -176,12 +179,28 @@ export default function MinistryDashboard({ isSystemRole }: MinistryDashboardPro
             description="Establecimientos habilitados"
             icon="building"
           />
-          <StatCard
+          {/* <StatCard
             label="Cargas registradas"
             value={cargasRegistradas.toLocaleString("es-AR")}
             description="Estadísticas diarias cargadas"
             icon="calendar"
-          />
+          /> */}
+          {isSystemRole && (
+            <>
+              <StatCard
+                label="Ocupación por capacidad"
+                value={formatOccupancyPercentage(capacityOccupancyPercentage)}
+                description="Promedio del período según plazas disponibles"
+                icon="chart"
+              />
+              <StatCard
+                label="Ocupación por habitaciones"
+                value={formatOccupancyPercentage(roomsOccupancyPercentage)}
+                description="Promedio del período según habitaciones disponibles"
+                icon="building"
+              />
+            </>
+          )}
         </section>
       )}
 

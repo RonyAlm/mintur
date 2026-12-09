@@ -34,7 +34,7 @@ export default function StatCard({ label, value, description, icon }: StatCardDa
         <CardTitle>{label}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col px-6">
-        <p className="mt-1 text-5xl font-semibold tracking-tight tabular-nums">
+        <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">
           {value}
         </p>
         {description && (

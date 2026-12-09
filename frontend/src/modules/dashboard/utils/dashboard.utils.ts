@@ -240,3 +240,12 @@ export function buildComparison(current: number, previous: number): PeriodCompar
   const deltaPercent = previous === 0 ? null : Math.round((delta / previous) * 100)
   return { current, previous, delta, deltaPercent }
 }
+
+/**
+ * Formatea un porcentaje de ocupación para mostrarlo en una tarjeta.
+ * Devuelve `---` cuando no hay dato disponible.
+ */
+export function formatOccupancyPercentage(value: number | null | undefined): string {
+  if (value == null) return "---"
+  return `${value.toLocaleString("es-AR", { maximumFractionDigits: 1 })}%`
+}

@@ -62,23 +62,23 @@ export default function AccommodationStatisticsPeriodFilters({
     ? `${format(selectedRange.from, "d MMM yyyy", { locale: es })}${selectedRange.to ? ` – ${format(selectedRange.to, "d MMM yyyy", { locale: es })}` : " – Elegí una fecha"}`
     : "Seleccionar fechas"
 
-  return <section className="w-fit flex items-center gap-2">
+  return <section className="w-full sm:w-fit flex flex-col sm:flex-row justify-between sm:items-center gap-2">
     {showPeriodFilters &&
       <div className="flex flex-wrap gap-1" role="group"
         aria-label={periodFilterLabel}>
         {periods.map(({ value, label }) =>
           <Button key={value} type="button" size="lg"
-            className={`p-4 cursor-pointer ${period === value ? "bg-blue-600 text-white hover:bg-blue-600" : ""}`}
+            className={`p-4 cursor-pointer ${period === value ? "bg-blue-500 text-white hover:bg-blue-600 transition-colors" : ""}`}
             variant={period === value ? "default" : "outline"}
             aria-pressed={period === value}
             onClick={() => onPeriodChange(value)}>{label}
           </Button>)}
       </div>}
-    <div className=" flex flex-wrap gap-1" role="group">
+    <div className="w-full sm:w-fit flex flex-wrap gap-1" role="group">
       <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
         <PopoverTrigger
           render={<Button type="button" size="lg" variant="outline"
-             className="w-fit justify-start text-left font-normal" aria-label="Rango de fechas" />}
+             className="w-full sm:w-fit justify-start text-left font-normal" aria-label="Rango de fechas" />}
         >
           <CalendarDaysIcon className="size-4" />
           <span className="truncate">{rangeLabel}</span>
