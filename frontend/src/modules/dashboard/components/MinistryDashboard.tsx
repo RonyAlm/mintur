@@ -95,7 +95,6 @@ export default function MinistryDashboard({ isSystemRole }: MinistryDashboardPro
     error,
     reload,
     visitantes,
-    cargasRegistradas,
     alojamientosActivos,
     capacityOccupancyPercentage,
     roomsOccupancyPercentage,
