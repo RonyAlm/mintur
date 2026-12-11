@@ -27,7 +27,7 @@ const AuthLayout = () => {
   })
 
   return (
-    <div className="relative flex min-h-screen w-full p-4 gap-4
+    <div className="relative flex min-h-screen w-full md:p-4 gap-4
      bg-background" >
       
       {/* Formulario */}
@@ -49,7 +49,7 @@ const AuthLayout = () => {
       <aside className="relative hidden w-full max-w-[50%] flex-col justify-between overflow-hidden rounded-2xl
        bg-[url('@/assets/img/img-banado.avif')] bg-cover bg-center bg-no-repeat text-left p-6 text-white lg:flex xl:max-w-2xl">
 
-         <div className="absolute inset-0 bg-blue-600/40 dark:bg-blue-900/50"></div>
+         <div className="absolute inset-0 bg-blue-950/30 dark:bg-black-950/60"></div>
 
         <div className="relative flex items-center justify-between gap-4">
           
