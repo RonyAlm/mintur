@@ -370,14 +370,14 @@ export default function AccommodationDailyStatisticForm({
 
         <div className="space-y-4">
           <div className="rounded-2xl border bg-card p-4">
-            <ol className="grid grid-cols-3 gap-3" aria-label="Pasos de la carga">
+            <ol className="flex flex-col md:flex-row flex-wrap justify-between gap-4" aria-label="Pasos de la carga">
               {steps.map((stepInfo, index) => {
                 const isActive = index === step
                 const isDone = index < step
                 const clickable = index <= step
                 const progress = stepProgress(index)
                 return (
-                  <li key={stepInfo.key} className="flex flex-col gap-2">
+                  <li key={stepInfo.key} className="flex flex-1 flex-col gap-2">
                     <button
                       type="button"
                       aria-current={isActive ? "step" : undefined}
@@ -426,18 +426,20 @@ export default function AccommodationDailyStatisticForm({
 
           {step === 0 && (
             <Card className="py-4 rounded-2xl">
-              <CardHeader className="flex flex-row items-start gap-4">
-                <div className="p-3 bg-muted rounded-full">
-                  <UsersIcon className=" text-blue-400" />
-                </div>
-                <div className="min-w-0">
-                  <CardTitle className="font-semibold">Rangos de edad</CardTitle>
-                  <p className="text-sm text-muted-foreground">Distribución de huéspedes por rango de edad</p>
+              <CardHeader className="flex flex-col md:flex-row items-start gap-4">
+                <div className="flex items-start gap-4">
+                  <div className="p-3 bg-muted rounded-full">
+                    <UsersIcon className=" text-blue-400" />
+                  </div>
+                  <div className="min-w-0">
+                    <CardTitle className="font-semibold">Rangos de edad</CardTitle>
+                    <p className="text-sm text-muted-foreground">Distribución de huéspedes por rango de edad</p>
+                  </div>
                 </div>
                 <GuestSubtotalBadge assigned={ageSubtotal} total={guestsNumber} complete={ageComplete} />
               </CardHeader>
               <CardContent>
-                <div className="flex flex-wrap gap-2 px-2 pb-4">
+                <div className="flex flex-col  md:flex-row flex-wrap gap-2 px-2 pb-4">
                   {ageOptions.map(({ value, label }) =>
                     <label key={value} className="grid gap-1 text-sm">{label}
                       <Input aria-label={label} type="number" min="0" step="1"
@@ -450,13 +452,15 @@ export default function AccommodationDailyStatisticForm({
 
           {step === 1 && (
             <Card className="py-4 rounded-2xl">
-              <CardHeader className="flex flex-row items-start gap-4">
-                <div className="p-3 bg-muted rounded-full">
-                  <BriefcaseIcon className="text-blue-400" />
-                </div>
-                <div className="min-w-0">
-                  <CardTitle className="font-semibold">Motivos de viaje</CardTitle>
-                  <p className="text-sm text-muted-foreground">Cantidad de huéspedes según el motivo.</p>
+              <CardHeader className="flex flex-col md:flex-row items-start gap-4">
+                <div className="flex items-start gap-4">
+                  <div className="p-3 bg-muted rounded-full">
+                    <BriefcaseIcon className="text-blue-400" />
+                  </div>
+                  <div className="min-w-0">
+                    <CardTitle className="font-semibold">Motivos de viaje</CardTitle>
+                    <p className="text-sm text-muted-foreground">Cantidad de huéspedes según el motivo.</p>
+                  </div>
                 </div>
                 <GuestSubtotalBadge assigned={purposeSubtotal} total={guestsNumber} complete={purposeComplete} />
               </CardHeader>
@@ -470,13 +474,15 @@ export default function AccommodationDailyStatisticForm({
 
           {step === 2 && (
             <Card className="py-4 rounded-2xl">
-              <CardHeader className="flex flex-row items-start gap-4">
-                <div className="p-3 bg-muted rounded-full">
-                  <MapPin className="text-blue-400" />
-                </div>
-                <div className="min-w-0">
-                  <CardTitle className="font-semibold">Procedencias</CardTitle>
-                  <p className="text-sm text-muted-foreground">Origen de los huéspedes</p>
+              <CardHeader className="flex flex-col md:flex-row items-start gap-4">
+                <div className="flex items-start gap-4">
+                  <div className="p-3 bg-muted rounded-full">
+                    <MapPin className="text-blue-400" />
+                  </div>
+                  <div className="min-w-0">
+                    <CardTitle className="font-semibold">Procedencias</CardTitle>
+                    <p className="text-sm text-muted-foreground">Origen de los huéspedes</p>
+                  </div>
                 </div>
                 <GuestSubtotalBadge assigned={originsSubtotal} total={guestsNumber} complete={originsComplete} />
               </CardHeader>

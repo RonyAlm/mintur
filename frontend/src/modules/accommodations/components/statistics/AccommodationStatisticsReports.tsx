@@ -75,7 +75,7 @@ export default function AccommodationStatisticsReports({ summary, records, showO
 
   return <>
   {/* grid gap-4 sm:grid-cols-4 */}
-    <section className="flex flex-wrap gap-4 justify-between" aria-label="Resumen">
+    <section className="flex flex-col md:flex-row flex-wrap gap-4 justify-between" aria-label="Resumen">
       <SummaryCard title="Huéspedes registrados" icon="users"
         value={summary.totalGuests.toLocaleString("es-AR")}
         description="Total para el período seleccionado" />

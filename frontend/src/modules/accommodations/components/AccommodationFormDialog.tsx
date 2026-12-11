@@ -48,6 +48,7 @@ import {
   emptyAccommodationFormValues,
   formValuesToAccommodationInput,
 } from "../utils/accommodation-form-mappers"
+import { Building2 } from "lucide-react"
 
 type FormValues = CreateAccommodationFormValues
 
@@ -178,13 +179,18 @@ function AccommodationForm({
 
   return (
     <>
-      <DialogHeader>
+      <DialogHeader className="flex flex-row items-center gap-4 mb-4">
+        <div className="bg-blue-100 dark:bg-blue-200/10 p-3 rounded-full">
+           <Building2 className="size-4 text-blue-400" aria-hidden="true" />
+        </div>
+        <div className="flex flex-col">
         <DialogTitle>
           {editing ? "Editar alojamiento" : "Nuevo alojamiento"}
         </DialogTitle>
         <DialogDescription>
           Completá los datos de la organización y del establecimiento.
         </DialogDescription>
+        </div>
       </DialogHeader>
 
       <form
@@ -197,13 +203,15 @@ function AccommodationForm({
         className="space-y-6"
       >
         <Tabs value={step}>
-        <ol aria-label="Pasos del formulario" className="grid grid-cols-4 gap-2 text-center text-xs">
+
+        <ol aria-label="Pasos del formulario" className="flex flex-col md:flex-row justify-between gap-2 text-center text-xs">
           {steps.map((value, index) => (
-            <li key={value} aria-current={step === value ? "step" : undefined} className={step === value ? "border-b-2 border-primary pb-2 font-semibold text-foreground" : "border-b pb-2 text-muted-foreground"}>
+            <li key={value} aria-current={step === value ? "step" : undefined} className={step === value ? "flex-1 border-b-2 border-primary pb-2 font-semibold text-foreground" : "flex-1 border-b pb-2 text-muted-foreground"}>
               <span className="mr-1">{index + 1}.</span>{["Organización", "Alojamiento", "Dirección", "Contactos"][index]}
             </li>
           ))}
         </ol>
+
         <TabsContent value="organization">
           <section className="space-y-4 py-8">
             {/* <h3 className="font-semibold">Organización</h3> */}
