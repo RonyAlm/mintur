@@ -3,7 +3,8 @@ import { ArrowLeftIcon } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { useDocumentTitle } from "@/hooks/useDocumentTitle"
-import logoColor from "@/assets/img/formosa-hermosa-color.png"
+import logoNegro from "@/assets/img/sudatur.png"
+import logoBlanco from "@/assets/img/sudatur-claro.png"
 
 const Forbidden = () => {
   useDocumentTitle("Acceso denegado")
@@ -11,9 +12,15 @@ const Forbidden = () => {
   return (
     <section className="container mx-auto flex w-full max-w-lg animate-rise flex-col items-center gap-5 py-16 text-center">
       <img
-        src={logoColor}
-        alt="Formosa Hermosa"
-        className="h-24 w-auto"
+        src={logoBlanco}
+        alt="Minsterio de Turismo"
+        className="h-24 w-auto hidden dark:block"
+      />
+
+      <img
+        src={logoNegro}
+        alt="Minsterio de Turismo"
+        className="h-24 w-auto dark:hidden"
       />
 
       <p className="text-xs font-medium tracking-[0.3em] text-primary uppercase">
@@ -30,9 +37,9 @@ const Forbidden = () => {
 
       <Link
         to="/"
-        className={cn(buttonVariants({ size: "lg" }), "mt-2 h-11 px-6")}
+        className={cn(buttonVariants({ size: "lg" }), "mt-2 h-11 px-6 bg-blue-400 hover:bg-blue-500")}
       >
-        <ArrowLeftIcon aria-hidden="true" />
+        <ArrowLeftIcon className="mr-2" aria-hidden="true" />
         Volver al inicio
       </Link>
     </section>

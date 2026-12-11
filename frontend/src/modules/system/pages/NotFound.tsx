@@ -3,8 +3,8 @@ import { ArrowLeftIcon } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { useDocumentTitle } from "@/hooks/useDocumentTitle"
-import logoNegro from "@/assets/img/M-Turismo-negro.png"
-import logoBlanco from "@/assets/img/M-Turismo-blanco.png"
+import logoNegro from "@/assets/img/sudatur.png"
+import logoBlanco from "@/assets/img/sudatur-claro.png"
 
 const NotFound = () => {
   useDocumentTitle("Página no encontrada")
@@ -39,7 +39,7 @@ const NotFound = () => {
         to="/"
         className={cn(buttonVariants({ size: "lg" }), "mt-2 h-11 px-6")}
       >
-        <ArrowLeftIcon aria-hidden="true" />
+        <ArrowLeftIcon className="mr-2" aria-hidden="true" />
         Volver al inicio
       </Link>
     </section>
