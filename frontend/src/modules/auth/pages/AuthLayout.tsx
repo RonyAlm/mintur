@@ -34,7 +34,7 @@ const AuthLayout = () => {
       <main
         id="auth-content"
         className="relative flex flex-1 items-center justify-center overflow-hidden px-4
-         border border-blue-100 rounded-2xl bg-pattern-color">
+         md:border border-blue-100 md:rounded-2xl bg-pattern-color">
     
         {/* Elegir el tema también desde el acceso, sin sesión iniciada */}
         <div className="absolute top-4 right-4 z-10">
