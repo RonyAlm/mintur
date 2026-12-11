@@ -1,10 +1,11 @@
-import { Link } from "react-router"
-import { CalendarPlusIcon } from "lucide-react"
+import { Link, useNavigate } from "react-router"
+import { CalendarCheckIcon, CalendarPlusIcon } from "lucide-react"
 
 import { useAuth } from "@/modules/auth/hooks/useAuth"
 import { useDocumentTitle } from "@/hooks/useDocumentTitle"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Select,
   SelectContent,
@@ -15,9 +16,9 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { getDisplayName } from "@/lib/user"
 import { useStatisticsPermissions } from "@/modules/accommodations/hooks/useStatisticsPermissions"
+import WeeklyCalendar from "@/modules/accommodations/components/statistics/WeeklyCalendar"
 import DashboardHeader from "./DashboardHeader"
 import StatCard from "./StatCard"
-import WeeklyLoadStatus from "./WeeklyLoadStatus"
 import { useOperatorDashboard } from "../hooks/useOperatorDashboard"
 import { accommodationDisplayName } from "../utils/dashboard.utils"
 
@@ -31,6 +32,7 @@ const today = new Intl.DateTimeFormat("es-AR", {
 export default function OperatorDashboard() {
   const { user } = useAuth()
   const { canCreate } = useStatisticsPermissions()
+  const navigate = useNavigate()
   useDocumentTitle("Inicio")
 
   const {
@@ -47,6 +49,18 @@ export default function OperatorDashboard() {
 
   const accommodationId = selectedAccommodation?.id ?? ""
   const entryPath = `/estadisticas/carga-diaria?accommodationId=${encodeURIComponent(accommodationId)}`
+
+  const handleViewRecord = (recordId: string) => {
+    navigate(
+      `/estadisticas/registros/${encodeURIComponent(recordId)}?accommodationId=${encodeURIComponent(accommodationId)}`,
+    )
+  }
+
+  const handleCreateForDate = (dateKey: string) => {
+    navigate(
+      `/estadisticas/carga-diaria?accommodationId=${encodeURIComponent(accommodationId)}&date=${encodeURIComponent(dateKey)}`,
+    )
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -123,15 +137,17 @@ export default function OperatorDashboard() {
         </div>
       ) : (
         selectedAccommodation && (
-          <section aria-label="Indicadores del mes" className="grid gap-4 sm:grid-cols-3">
+          <section aria-label="Indicadores del mes" className="flex flex-col lg:flex-row gap-4 flex-wrap justify-between">
             <StatCard
-              label="Días con carga en el mes"
+              label="Registros diarios"
               value={daysWithLoad.toLocaleString("es-AR")}
+              description="Días con información cargada"
               icon="calendar"
             />
             <StatCard
-              label="Visitantes registrados en el mes"
+              label="Huéspedes registrados"
               value={visitorsInMonth.toLocaleString("es-AR")}
+              description="Total para el período seleccionado"
               icon="users"
             />
             <StatCard
@@ -144,7 +160,23 @@ export default function OperatorDashboard() {
         )
       )}
 
-      {accommodationId && <WeeklyLoadStatus accommodationId={accommodationId} />}
+      {accommodationId && (
+        <Card className="">
+          <CardHeader className="flex flex-row items-center gap-4">
+            <div className="bg-blue-300/20 dark:bg-blue-300/10 p-3 rounded-full">
+              <CalendarCheckIcon className="text-blue-400 size-4" />
+            </div>
+            <CardTitle className="text-lg">Estado de carga</CardTitle>
+          </CardHeader>
+          <CardContent className=" pt-0">
+            <WeeklyCalendar
+              accommodationId={accommodationId}
+              onCreateForDate={canCreate ? handleCreateForDate : undefined}
+              onViewRecord={handleViewRecord}
+            />
+          </CardContent>
+        </Card>
+      )}
     </div>
   )
 }

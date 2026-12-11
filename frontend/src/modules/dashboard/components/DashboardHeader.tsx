@@ -18,7 +18,7 @@ export default function DashboardHeader({
   right,
 }: DashboardHeaderProps) {
   return (
-    <section className="relative overflow-hidden rounded-2xl bg-transparent p-6 text-blue-950 dark:text-blue-50 md:py-8 md:px-2">
+    <section className="relative overflow-hidden rounded-2xl bg-transparent px-2 py-6 text-blue-950 dark:text-blue-50 md:py-8">
       <div className="relative animate-rise">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="min-w-0">

@@ -209,6 +209,21 @@ describe("AccommodationStatisticsPage", () => {
     expect(screen.getByText("Origen registrado")).toBeInTheDocument()
   })
 
+  it.each(["ADMIN", "OWNER"] as const)(
+    "shows occupancy to organization members with the %s role",
+    async (memberRole) => {
+      renderPage(["accommodation-statistics:read"], "reports", { memberRole, isSystemRole: false })
+
+      await screen.findByRole("heading", { name: "Reportes" })
+
+      expect(await screen.findByText("Ocupación por capacidad")).toBeInTheDocument()
+      expect(screen.getByText("Ocupación por habitaciones")).toBeInTheDocument()
+      expect(screen.getByText("60%")).toBeInTheDocument()
+      expect(screen.getByText("75%")).toBeInTheDocument()
+      expect(screen.queryByText("Origen registrado")).not.toBeInTheDocument()
+    },
+  )
+
   it("opens the daily entry form in a dialog", async () => {
     renderPage(["accommodation-statistics:read", "accommodation-statistics:create"], "entry")
 

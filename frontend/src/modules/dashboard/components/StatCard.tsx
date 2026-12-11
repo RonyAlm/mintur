@@ -21,7 +21,7 @@ export default function StatCard({ label, value, description, icon }: StatCardDa
   const Icon = icon ? ICONS[icon] : undefined
 
   return (
-    <Card>
+    <Card className="flex-1">
       <CardHeader className="flex flex-row gap-4 items-center">
         {Icon && (
           <span

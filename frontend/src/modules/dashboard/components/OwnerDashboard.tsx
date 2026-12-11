@@ -4,6 +4,7 @@ import {
   CalendarPlusIcon,
   ChartArea,
   ChartPieIcon,
+  ChevronRight,
   FileChartPieIcon,
   UsersIcon,
 } from "lucide-react"
@@ -48,7 +49,7 @@ import RecentRecords from "./RecentRecords"
 import StatCard from "./StatCard"
 import WeeklyLoadStatus from "./WeeklyLoadStatus"
 import { useOwnerDashboard } from "../hooks/useOwnerDashboard"
-import { accommodationDisplayName } from "../utils/dashboard.utils"
+import { accommodationDisplayName, formatOccupancyPercentage } from "../utils/dashboard.utils"
 
 const chartColors = ["#2563EB", "#06B6D4", "#10B981", "#F59E0B", "#F43F5E", "#8B5CF6", "#14B8A6", "#F97316"]
 
@@ -82,6 +83,8 @@ export default function OwnerDashboard() {
     error,
     reload,
     daysWithLoad,
+    capacityOccupancyPercentage,
+    roomsOccupancyPercentage,
     purposeDistribution,
     dailyEvolution,
     weeklyGuests,
@@ -167,7 +170,7 @@ export default function OwnerDashboard() {
         </div>
       ) : (
         summary && (
-          <section aria-label="Indicadores principales" className="grid gap-4 sm:grid-cols-2">
+          <section aria-label="Indicadores principales" className="flex flex-col lg:flex-row flex-wrap gap-4">
             <StatCard
               label="Visitantes"
               value={summary.totalGuests.toLocaleString("es-AR")}
@@ -180,23 +183,37 @@ export default function OwnerDashboard() {
               description="Cantidad de días registrados"
               icon="calendar"
             />
+            <StatCard
+              label="Ocupación por capacidad"
+              value={formatOccupancyPercentage(capacityOccupancyPercentage)}
+              description="Promedio del período según plazas disponibles"
+              icon="chart"
+            />
+            <StatCard
+              label="Ocupación por habitaciones"
+              value={formatOccupancyPercentage(roomsOccupancyPercentage)}
+              description="Promedio del período según habitaciones disponibles"
+              icon="building"
+            />
           </section>
         )
       )}
 
       {selectedAccommodation && (
         <>
-          <section aria-label="Acciones rápidas" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <section aria-label="Acciones rápidas" className="flex flex-col lg:flex-row flex-wrap gap-4 justify-between">
             {quickActions.map(({ label, to, icon: Icon }) => (
               <Button
                 key={label}
                 variant="outline"
                 size="lg"
-                className="h-auto justify-start gap-3 px-4 py-3"
+                className="flex-1 h-auto justify-start gap-3 px-4 py-3 hover:border-blue-400
+             dark:hover:bg-blue-600/20 hover:bg-blue-50/50 hover:text-blue-400"
                 render={<Link to={to} />}
               >
                 <Icon className="size-5 text-primary" aria-hidden="true" />
                 <span>{label}</span>
+                <ChevronRight className="ml-auto size-4" />
               </Button>
             ))}
           </section>

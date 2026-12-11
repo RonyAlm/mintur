@@ -1,5 +1,5 @@
-import { forwardRef, useImperativeHandle, useState } from "react"
-import { useLocation, useNavigate, useParams } from "react-router"
+import { forwardRef, useEffect, useImperativeHandle, useState } from "react"
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { CalendarCheck2Icon, UsersIcon } from "lucide-react"
 import { useQueryClient } from "@tanstack/react-query"
@@ -80,11 +80,30 @@ const AccommodationStatisticsPage = forwardRef<AccommodationStatisticsPageHandle
       return undefined
     })
     const { range, setRange, summary, records, loading, error, reload } = useAccommodationStatistics(id, initialRange)
-    const { canCreate, canUpdate, isSystemRole } = useStatisticsPermissions()
+    const { canCreate, canUpdate, isSystemRole, canViewOccupancy } = useStatisticsPermissions()
     const queryClient = useQueryClient()
-    const [showCreateForm, setShowCreateForm] = useState(false)
+    const [searchParams, setSearchParams] = useSearchParams()
+    // Fecha precargada vía query param (p. ej. desde el Dashboard Operador al
+    // tocar un día pendiente del calendario semanal).
+    const requestedDate = view === "entry" ? searchParams.get("date") : null
+    const [showCreateForm, setShowCreateForm] = useState(Boolean(requestedDate))
     const [editingRecord, setEditingRecord] = useState<AccommodationDailyStatistic | null>(null)
-    const [createInitialDate, setCreateInitialDate] = useState<string | undefined>(undefined)
+    const [createInitialDate, setCreateInitialDate] = useState<string | undefined>(
+      requestedDate ?? undefined,
+    )
+
+    useEffect(() => {
+      if (requestedDate) {
+        setSearchParams(
+          (current) => {
+            const next = new URLSearchParams(current)
+            next.delete("date")
+            return next
+          },
+          { replace: true },
+        )
+      }
+    }, [requestedDate, setSearchParams])
 
     useImperativeHandle(ref, () => ({
       openCreate: () => {
@@ -247,7 +266,7 @@ const AccommodationStatisticsPage = forwardRef<AccommodationStatisticsPageHandle
             ><Skeleton className="h-28" />
             <Skeleton className="h-28" />
           </div> : summary && <>
-            {!recordsOnly && <AccommodationStatisticsReports summary={summary} records={records} showOccupancy={isSystemRole} />}
+            {!recordsOnly && <AccommodationStatisticsReports summary={summary} records={records} showOccupancy={canViewOccupancy} />}
             {records.length === 0 &&
               <div className="rounded-xl border border-dashed p-8 text-center">
                 <UsersIcon className="mx-auto size-8 text-muted-foreground" />

@@ -7,7 +7,6 @@ import {
   TrendingDownIcon,
   TrendingUpIcon,
   TriangleAlertIcon,
-  UsersIcon,
   ChartArea,
   type LucideIcon,
   TrendingUpDownIcon,
@@ -15,6 +14,7 @@ import {
   Globe2Icon,
   CalendarClock,
   CalendarCheck,
+  ChevronRight,
 } from "lucide-react"
 import {
   Area,
@@ -118,7 +118,7 @@ export default function MinistryDashboard({ isSystemRole }: MinistryDashboardPro
     { label: "Ver alojamientos", to: "/alojamientos", icon: Building2Icon },
     { label: "Consultar registros diarios", to: "/alojamientos/estadisticas/registros", icon: CalendarDaysIcon },
     { label: "Ver reportes", to: "/alojamientos/estadisticas/reportes", icon: FileChartPieIcon },
-    { label: "Administrar organizaciones", to: "/mis-organizaciones", icon: UsersIcon },
+    // { label: "Administrar organizaciones", to: "/mis-organizaciones", icon: UsersIcon },
   ]
 
   const moduleCards: ModuleCard[] = modules.map(({ title, description, path, icon }) => ({
@@ -446,17 +446,18 @@ export default function MinistryDashboard({ isSystemRole }: MinistryDashboardPro
         </Card>
       </section>
 
-      <section aria-label="Acciones rápidas" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Acciones rápidas" className="flex flex-col lg:flex-row flex-wrap gap-4 justify-between">
         {quickActions.map(({ label, to, icon: Icon }) => (
           <Link
             key={label}
             to={to}
-            className="flex items-center gap-3 rounded-lg border border-border/70
+            className=" flex flex-1 items-center gap-3 rounded-lg border border-border/70
              bg-card px-4 py-3 text-sm font-medium transition-colors hover:border-blue-600
              dark:hover:bg-blue-600/20 hover:bg-blue-50/50 hover:text-blue-400 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Icon className="size-5" aria-hidden="true" />
             <span>{label}</span>
+            <ChevronRight className="ml-auto size-4" />
           </Link>
         ))}
       </section>

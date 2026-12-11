@@ -28,7 +28,7 @@ export default function WeeklyLoadStatus({ accommodationId }: WeeklyLoadStatusPr
         </div>
         <CardTitle>Estado de carga semanal</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className=" overflow-y-auto ">
         {isLoading ? (
           <div className="grid grid-cols-7 gap-2" role="status" aria-label="Cargando estado semanal">
             {Array.from({ length: 7 }, (_, index) => (
@@ -41,7 +41,7 @@ export default function WeeklyLoadStatus({ accommodationId }: WeeklyLoadStatusPr
           </p>
         ) : week ? (
           <>
-            <div className="grid grid-cols-7 gap-2">
+            <div className="flex flex-row gap-2 overflow-y-auto py-6">
               {week.days.map((day) => {
                 const completed = day.status === "completed"
                 const today = day.status === "today"
@@ -50,7 +50,7 @@ export default function WeeklyLoadStatus({ accommodationId }: WeeklyLoadStatusPr
                   <div
                     key={day.dateKey}
                     className={cn(
-                      "flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg border p-3 text-center",
+                      "w-fit flex  min-w-24 flex-col items-center justify-center gap-1 rounded-lg border p-3 text-center",
                       completed && "border-emerald-500/50 bg-emerald-50 dark:bg-emerald-950/40",
                       today && "border-blue-500/60 bg-blue-50 dark:bg-blue-950/40",
                       !completed && !today && "border-border/60 bg-muted/30",

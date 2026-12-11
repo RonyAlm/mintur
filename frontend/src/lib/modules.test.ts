@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { User } from "@/models/user.model"
-import { canManageStatistics, getVisibleModules } from "./modules"
+import { canManageStatistics, canViewOccupancy, getVisibleModules } from "./modules"
 
 const operatorUser = {
   id: "operator-1",
@@ -36,5 +36,17 @@ describe("statistics membership", () => {
   it("does not grant access to owners or to users without memberships", () => {
     expect(canManageStatistics([{ role: "OWNER" }])).toBe(false)
     expect(canManageStatistics([])).toBe(false)
+  })
+})
+
+describe("occupancy visibility", () => {
+  it("grants occupancy to organization admins and owners", () => {
+    expect(canViewOccupancy([{ role: "ADMIN" }])).toBe(true)
+    expect(canViewOccupancy([{ role: "OWNER" }])).toBe(true)
+  })
+
+  it("does not grant occupancy to operators or to users without memberships", () => {
+    expect(canViewOccupancy([{ role: "OPERATOR" }])).toBe(false)
+    expect(canViewOccupancy([])).toBe(false)
   })
 })

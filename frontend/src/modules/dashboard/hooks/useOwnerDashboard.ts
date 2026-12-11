@@ -61,6 +61,8 @@ export function useOwnerDashboard() {
     error: statistics.error,
     reload: statistics.reload,
     daysWithLoad,
+    capacityOccupancyPercentage: statistics.summary?.capacityOccupancyPercentage ?? null,
+    roomsOccupancyPercentage: statistics.summary?.roomsOccupancyPercentage ?? null,
     purposeDistribution,
     dailyEvolution,
     weeklyGuests,

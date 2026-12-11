@@ -1,6 +1,6 @@
 import { useContext } from "react"
 import { AuthContext } from "@/modules/auth/context/authContext"
-import { canManageStatistics, hasPermission } from "@/lib/modules"
+import { canManageStatistics, canViewOccupancy as canViewOccupancyByRole, hasPermission } from "@/lib/modules"
 import { useMyOrganizationMemberships } from "@/modules/organizations/hooks/useMyOrganizationMemberships"
 
 /**
@@ -22,11 +22,13 @@ export function useStatisticsPermissions() {
   const isSystemRoleLoading = auth?.loading ?? true
 
   const canManageRecords = isSystemRole || canManageStatistics(memberships)
+  const canViewOccupancy = isSystemRole || canViewOccupancyByRole(memberships)
 
   return {
     isSystemRole,
     isSystemRoleLoading,
     canCreate: canManageRecords && hasPermission(auth?.user ?? null, "accommodation-statistics:create"),
     canUpdate: canManageRecords && hasPermission(auth?.user ?? null, "accommodation-statistics:update"),
+    canViewOccupancy,
   }
 }

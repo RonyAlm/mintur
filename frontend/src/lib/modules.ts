@@ -115,6 +115,9 @@ export function hasAllPermissions(user: User | null, permissions: readonly strin
 /** Roles de organización que habilitan la administración de estadísticas. */
 export const STATISTICS_MEMBER_ROLES = ["OPERATOR", "ADMIN"] as const
 
+/** Roles de organización que habilitan la vista de porcentajes de ocupación. */
+export const OCCUPANCY_MEMBER_ROLES = ["ADMIN", "OWNER"] as const
+
 /**
  * Indica si el usuario puede CARGAR o EDITAR estadísticas, por pertenecer como
  * OPERATOR o ADMIN a alguna organización. El backend aplica la misma regla
@@ -126,6 +129,19 @@ export function canManageStatistics(
 ): boolean {
   return memberships.some(({ role }) =>
     (STATISTICS_MEMBER_ROLES as readonly string[]).includes(role)
+  )
+}
+
+/**
+ * Indica si el usuario puede VER los porcentajes de ocupación, por pertenecer
+ * como ADMIN u OWNER a alguna organización. El backend expone esos campos
+ * únicamente a system admins y a miembros ADMIN/OWNER.
+ */
+export function canViewOccupancy(
+  memberships: ReadonlyArray<{ role: string }>
+): boolean {
+  return memberships.some(({ role }) =>
+    (OCCUPANCY_MEMBER_ROLES as readonly string[]).includes(role)
   )
 }
 

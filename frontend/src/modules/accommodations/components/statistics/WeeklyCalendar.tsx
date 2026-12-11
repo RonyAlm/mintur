@@ -211,9 +211,10 @@ export default function WeeklyCalendar({
   }, [hasNextPage, isFetchingNextPage, loadOlderWeek])
 
   const orderedWeeks = [...weeks].reverse()
+  // mask-image: linear-gradient(to right, black 90%, transparent);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 max-w-6xl mx-auto ">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground">
           Desplazate hacia la izquierda para ver semanas anteriores.
@@ -230,7 +231,8 @@ export default function WeeklyCalendar({
         role="region"
         aria-label="Calendario semanal de carga"
         tabIndex={0}
-        className="subtle-scrollbar overflow-x-auto pb-2 outline-none"
+        className="subtle-scrollbar overflow-x-auto pb-2 outline-none 
+        mask-[linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
       >
         {isLoading ? (
           <WeekSkeleton />
