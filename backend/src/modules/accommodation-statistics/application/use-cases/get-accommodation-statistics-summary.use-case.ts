@@ -7,6 +7,7 @@ import {
   AccommodationStatisticTravelPurpose,
 } from '../../domain';
 import { OrganizationAccessService } from '../../../../modules/organizations/applications';
+import { OrganizationMemberRole } from '../../../../modules/organizations/domain';
 import { AccommodationRepository } from '../../../../modules/accommodations/domain';
 
 export interface GetAccommodationStatisticsSummaryInput {
@@ -35,11 +36,16 @@ export class GetAccommodationStatisticsSummaryUseCase {
     const isSystemAdmin = await this.organizationAccessService.isSystemAdmin(
       input.currentUser.roleId,
     );
+
+    let canViewOccupancy = isSystemAdmin;
     if (!isSystemAdmin) {
-      await this.organizationAccessService.getMembership(
+      const membership = await this.organizationAccessService.getMembership(
         input.currentUser.id,
         accommodation.organizationId,
       );
+      canViewOccupancy =
+        membership.role === OrganizationMemberRole.ADMIN ||
+        membership.role === OrganizationMemberRole.OWNER;
     }
 
     const statistics =
@@ -54,7 +60,7 @@ export class GetAccommodationStatisticsSummaryUseCase {
       to: input.to,
 
       totalGuests: statistics.reduce((acc, stat) => acc + stat.totalGuests, 0),
-      ...(isSystemAdmin
+      ...(canViewOccupancy
         ? {
             capacityOccupancyPercentage: this.calculateOccupancyPercentage(
               statistics,

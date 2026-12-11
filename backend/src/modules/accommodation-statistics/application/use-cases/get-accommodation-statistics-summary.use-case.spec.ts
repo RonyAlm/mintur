@@ -70,7 +70,7 @@ describe('GetAccommodationStatisticsSummaryUseCase', () => {
     };
     const organizationAccessService = {
       isSystemAdmin: jest.fn().mockResolvedValue(false),
-      getMembership: jest.fn().mockResolvedValue({ id: 'membership-1' }),
+      getMembership: jest.fn().mockResolvedValue({ id: 'membership-1', role: 'OPERATOR' }),
     };
     const useCase = new GetAccommodationStatisticsSummaryUseCase(
       accommodationStatisticRepository as never,
@@ -88,6 +88,43 @@ describe('GetAccommodationStatisticsSummaryUseCase', () => {
     expect(result).not.toHaveProperty('capacityOccupancyPercentage');
     expect(result).not.toHaveProperty('roomsOccupancyPercentage');
   });
+
+  it.each(['ADMIN', 'OWNER'])(
+    'exposes occupancy to organization members with the %s role',
+    async (role) => {
+      const accommodationStatisticRepository = {
+        findByAccommodationId: jest.fn().mockResolvedValue([
+          { id: 'stat-1', totalGuests: 3, occupiedRooms: 1, ageRanges: [], travelPurposes: [], origins: [] },
+        ]),
+      };
+      const accommodationRepository = {
+        findById: jest.fn().mockResolvedValue({
+          organizationId: 'org-1',
+          capacity: 5,
+          totalRooms: 2,
+        }),
+      };
+      const organizationAccessService = {
+        isSystemAdmin: jest.fn().mockResolvedValue(false),
+        getMembership: jest.fn().mockResolvedValue({ id: 'membership-1', role }),
+      };
+      const useCase = new GetAccommodationStatisticsSummaryUseCase(
+        accommodationStatisticRepository as never,
+        accommodationRepository as never,
+        organizationAccessService as never,
+      );
+
+      const result = await useCase.execute({
+        currentUser: { id: 'user-1', roleId: 'member' },
+        accommodationId: 'accommodation-1',
+        from: new Date('2026-10-01'),
+        to: new Date('2026-10-31'),
+      });
+
+      expect(result.capacityOccupancyPercentage).toBe(60);
+      expect(result.roomsOccupancyPercentage).toBe(50);
+    },
+  );
 
   it('preserves locality for province origins and groups by locality', async () => {
     const statistics = [
