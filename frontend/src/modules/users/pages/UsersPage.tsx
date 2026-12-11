@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
-import { CopyIcon, KeyRoundIcon, MailIcon } from "lucide-react"
+import { CheckCircle2Icon, CopyIcon, KeyRoundIcon, MailIcon } from "lucide-react"
 import { toast } from "sonner"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -154,9 +154,12 @@ const UsersPage = () => {
     const credentials = `Correo: ${email}\nContraseña temporal: ${temporaryPassword}`
     toast.custom((id) => (
       <section
-        className="w-[min(420px,calc(100vw-2rem))] rounded-xl border border-border bg-background p-4 text-foreground shadow-lg">
+        className="w-[min(420px,calc(100vw-2rem))] rounded-xl border border-emerald-500/40 bg-card p-4 text-card-foreground shadow-lg">
         <div className="mb-3">
-          <p className="font-semibold">Usuario creado correctamente</p>
+          <p className="flex items-center gap-2 font-semibold">
+            <CheckCircle2Icon className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+            Usuario creado correctamente
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
             Compartí estos datos de forma segura. Se solicitará cambiar la contraseña al ingresar.
           </p>

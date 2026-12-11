@@ -244,12 +244,6 @@ const AccommodationStatisticsPage = forwardRef<AccommodationStatisticsPageHandle
                 setCreateInitialDate(undefined)
                 toast.success("¡Registro guardado correctamente!", {
                   description: `La información del ${formatConfirmationDate(savedRecord.date)} se ha guardado.`,
-                  classNames: {
-                    toast: "!border-border !bg-card !text-card-foreground !shadow-lg gap-4",
-                    title: "!font-semibold !text-foreground",
-                    description: "!text-muted-foreground",
-                    closeButton: "!border-border !bg-background !text-muted-foreground hover:!bg-accent hover:!text-accent-foreground",
-                  }
                 })
                 reload()
                 void queryClient.invalidateQueries({ queryKey: ["accommodation-weekly-statistics", id] })

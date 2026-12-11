@@ -507,9 +507,6 @@ describe("AccommodationStatisticsPage", () => {
       "¡Registro guardado correctamente!",
       expect.objectContaining({
         description: "La información del 27 de octubre de 2026 se ha guardado.",
-        classNames: expect.objectContaining({
-          toast: expect.stringContaining("bg-card"),
-        }),
       }),
     ))
   })
